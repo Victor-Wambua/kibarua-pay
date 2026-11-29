@@ -1,4 +1,4 @@
-import { expect, signInAs, signInAsWorker, test } from './fixtures.ts';
+import { expect, openApp, signInAs, signInAsWorker, test } from './fixtures.ts';
 import { brokenFigures, goTo, overflow } from './views.ts';
 
 test('forced colours (Windows high contrast): the app is usable and the focus ring stays visible', async ({
@@ -97,4 +97,35 @@ test('dark and light both keep a status as a word with a shape, not colour alone
     await page.getByRole('banner').getByRole('button', { name: 'Sign out' }).click();
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   }
+});
+
+test('orientation change keeps what was marked: portrait to landscape and back', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signInAs(page, 'foreman');
+  await page.getByRole('button', { name: 'Everyone present' }).click();
+  await page.getByRole('button', { name: /W1004 Kiptoo/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Absent' }).click();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(page.getByRole('button', { name: /W1004 Kiptoo.*Absent/ })).toBeVisible();
+  expect(await overflow(page)).toBe(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole('button', { name: /W1004 Kiptoo.*Absent/ })).toBeVisible();
+  await expect(page.getByText('30 of 30')).toBeVisible();
+});
+
+test('fields ask the phone for the right keyboard and autofill: inputmode, autocomplete and enterkeyhint', async ({
+  page,
+}) => {
+  await openApp(page);
+  await expect(page.getByLabel('Username')).toHaveAttribute('autocomplete', 'username');
+  await expect(page.getByLabel('PIN')).toHaveAttribute('inputmode', 'numeric');
+  await expect(page.getByLabel('PIN')).toHaveAttribute('autocomplete', 'current-password');
+  await page.getByRole('button', { name: 'Worker', exact: true }).click();
+  await expect(page.getByLabel('Phone number')).toHaveAttribute('inputmode', 'tel');
+  await expect(page.getByLabel('Phone number')).toHaveAttribute('autocomplete', 'tel');
+  await signInAs(page, 'foreman');
+  await page.goto('/#/advances');
+  await expect(page.getByLabel('Amount', { exact: true })).toHaveAttribute('inputmode', 'numeric');
 });

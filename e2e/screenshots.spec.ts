@@ -107,6 +107,10 @@ test('states: sign-in, error, empty, sheet, offline, flagged, confirmed, dialog,
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('banner').getByRole('button', { name: 'Sign out' })).toBeVisible();
   await shot(page, 'state-muster-empty-390-light');
+  await page.getByText('Find a worker').click();
+  await page.getByLabel('By name or number.').fill('zzz');
+  await shot(page, 'state-zero-results-390-light');
+  await page.getByLabel('By name or number.').fill('');
   await openDetails(page);
   await shot(page, 'state-demo-details-390-light');
   await page.getByLabel('Pretend there is no signal').check();
@@ -129,6 +133,11 @@ test('states: sign-in, error, empty, sheet, offline, flagged, confirmed, dialog,
   await shot(page, 'state-days-390-light');
   await goTo(page, '/advances');
   await shot(page, 'state-advances-390-light');
+  await context.setOffline(true);
+  await page.getByRole('link', { name: 'Days', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'This page did not load' })).toBeVisible();
+  await shot(page, 'state-page-load-error-390-light');
+  await context.setOffline(false);
   await switchTo(page, 'manager');
   await shot(page, 'state-manager-queue-390-light');
   await page.getByRole('button', { name: 'Send back' }).first().click();
