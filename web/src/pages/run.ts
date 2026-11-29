@@ -163,7 +163,7 @@ export async function runPage(id: number): Promise<RenderResult> {
     run.state === 'prepared' || view.exceptions.length
       ? h(
           'section',
-          { class: 'stack', 'aria-labelledby': 'ex-h' },
+          { class: 'stack' },
           h('h2', { id: 'ex-h' }, P.exceptionsTitle),
           blocking.length
             ? notice('warn', null, P.blockingCount(blocking.length))
@@ -227,7 +227,7 @@ export async function runPage(id: number): Promise<RenderResult> {
     run.state === 'prepared' && (role === 'accountant' || role === 'manager')
       ? h(
           'section',
-          { class: 'panel stack', 'aria-labelledby': 'ap-h' },
+          { class: 'panel stack' },
           h('h2', { id: 'ap-h' }, P.approveTitle),
           h('p', null, P.approveLead),
           view.approveBlockedBy
@@ -397,7 +397,7 @@ export async function runPage(id: number): Promise<RenderResult> {
     approved && role === 'manager'
       ? h(
           'section',
-          { class: 'stack', 'aria-labelledby': 'rv-h' },
+          { class: 'stack' },
           h('h2', { id: 'rv-h' }, P.reverse),
           h('p', { class: 'muted' }, P.reverseBody),
           button(P.reverse, {
@@ -446,7 +446,7 @@ export async function runPage(id: number): Promise<RenderResult> {
     approveBox,
     h(
       'section',
-      { class: 'stack lines-table', 'aria-labelledby': 'ln-h' },
+      { class: 'stack lines-table' },
       h('h2', { id: 'ln-h' }, P.linesTitle),
       view.lines.length ? linesTable : empty(P.nothingToPay),
     ),

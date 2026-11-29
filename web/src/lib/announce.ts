@@ -27,7 +27,8 @@ export function toast(message: string): void {
   announce(message);
   if (!toasts) return;
   const t = h('p', { class: 'toast' }, message);
-  toasts.append(t);
+  // One at a time: a new message replaces the last, so they never stack over the page.
+  toasts.replaceChildren(t);
   setTimeout(() => t.remove(), 5000);
 }
 

@@ -109,7 +109,7 @@ function sitesAndRoles(v: SetupView, canEdit: boolean): HTMLElement {
     { class: 'stack-l' },
     h(
       'section',
-      { class: 'stack', 'aria-labelledby': 'su-sites' },
+      { class: 'stack' },
       h('h2', { id: 'su-sites' }, M.sites.title),
       h('p', { class: 'muted' }, M.sites.employer(v.employer)),
       dataTable<SetupView['sites'][number]>({
@@ -127,7 +127,7 @@ function sitesAndRoles(v: SetupView, canEdit: boolean): HTMLElement {
     ),
     h(
       'section',
-      { class: 'stack', 'aria-labelledby': 'su-roles' },
+      { class: 'stack' },
       h('h2', { id: 'su-roles' }, M.roles.title),
       h('p', { class: 'muted' }, M.roles.lead),
       dataTable<SetupView['roles'][number]>({
@@ -428,7 +428,7 @@ function rulesTab(v: SetupView, canEdit: boolean): HTMLElement {
     { class: 'stack-l' },
     h(
       'section',
-      { class: 'stack', 'aria-labelledby': 'su-rules' },
+      { class: 'stack' },
       h('h2', { id: 'su-rules' }, R.title),
       h('p', { class: 'muted' }, R.lead),
       rulesView,
@@ -436,7 +436,7 @@ function rulesTab(v: SetupView, canEdit: boolean): HTMLElement {
     ),
     h(
       'section',
-      { class: 'stack', 'aria-labelledby': 'su-stat' },
+      { class: 'stack' },
       h('h2', { id: 'su-stat' }, T.title),
       notice('warn', T.warn, T.warnBody),
       set

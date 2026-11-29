@@ -78,12 +78,7 @@ export async function advancesPage(): Promise<RenderResult> {
         h('p', null, M.advancesLead(me?.advanceLimitKes ?? 0)),
       ),
     ),
-    h(
-      'section',
-      { class: 'panel stack', 'aria-labelledby': 'adv-new' },
-      h('h2', { id: 'adv-new' }, M.advSubmit),
-      form.el,
-    ),
+    h('section', { class: 'panel stack' }, h('h2', { id: 'adv-new' }, M.advSubmit), form.el),
     h('h2', null, M.advList),
     advances.length === 0
       ? empty(M.advNone)

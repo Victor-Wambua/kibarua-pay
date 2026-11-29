@@ -1,0 +1,60 @@
+{
+  "url": "http://localhost:4405/",
+  "measuredAt": "2026-11-29T21:59:15.243Z",
+  "runs": [
+    {
+      "run": 1,
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 1504,
+      "cls": 0,
+      "tbtMs": 0,
+      "transferBytes": 98024,
+      "auditsBelow90": [
+        "unused-css-rules (0)",
+        "unused-javascript (0)",
+        "document-latency-insight (0.5)",
+        "network-dependency-tree-insight (0)",
+        "render-blocking-insight (0)"
+      ]
+    },
+    {
+      "run": 2,
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 1504,
+      "cls": 0,
+      "tbtMs": 0,
+      "transferBytes": 98024,
+      "auditsBelow90": [
+        "unused-css-rules (0)",
+        "unused-javascript (0)",
+        "document-latency-insight (0.5)",
+        "network-dependency-tree-insight (0)",
+        "render-blocking-insight (0)"
+      ]
+    },
+    {
+      "run": 3,
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 1503,
+      "cls": 0,
+      "tbtMs": 0,
+      "transferBytes": 98024,
+      "auditsBelow90": [
+        "unused-css-rules (0)",
+        "unused-javascript (0)",
+        "document-latency-insight (0.5)",
+        "network-dependency-tree-insight (0)",
+        "render-blocking-insight (0)"
+      ]
+    }
+  ]
+}

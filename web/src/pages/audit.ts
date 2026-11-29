@@ -87,7 +87,7 @@ async function booksTab(): Promise<HTMLElement> {
     { class: 'stack-l' },
     h(
       'section',
-      { class: 'stack', 'aria-labelledby': 'bk-checks' },
+      { class: 'stack' },
       h('h2', { id: 'bk-checks' }, M.booksTitle),
       h('p', { class: 'muted' }, M.booksLead),
       dataTable<BookCheck>({
@@ -104,7 +104,7 @@ async function booksTab(): Promise<HTMLElement> {
     ),
     h(
       'section',
-      { class: 'stack', 'aria-labelledby': 'bk-trial' },
+      { class: 'stack' },
       h('h2', { id: 'bk-trial' }, M.trialTitle),
       h('p', { class: 'muted' }, M.trialLead),
       dataTable<TrialBalanceRow>({

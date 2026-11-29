@@ -2,6 +2,8 @@
  * Hash routing, so the app works under any sub-path on a static host with no server rules.
  * `#/collect?property=2` -> route "/collect", query {property: "2"}.
  */
+import { S } from '../strings/index.ts';
+
 export interface Route {
   pattern: string;
   /** Return null to leave the page as it is (for example when the session has just ended and the sign-in page is showing). */
@@ -18,6 +20,14 @@ export interface RouteContext {
 }
 
 const routes: Route[] = [];
+
+function loadingNode(): HTMLElement {
+  const el = document.createElement('p');
+  el.className = 'loading';
+  el.setAttribute('role', 'status');
+  el.textContent = S.common.loading;
+  return el;
+}
 let outlet: HTMLElement | null = null;
 let beforeEach: ((path: string) => string | null) | null = null;
 let afterRender: ((path: string) => void) | null = null;
@@ -84,6 +94,10 @@ async function render(notFound: () => RenderResult): Promise<void> {
   }
   let result: RenderResult | null = null;
   let matched = false;
+  // A screen that takes a moment says so, after a short delay so a quick one does not flicker.
+  const slow = setTimeout(() => {
+    if (mine === token && outlet) outlet.replaceChildren(loadingNode());
+  }, 250);
   for (const r of routes) {
     const params = match(r.pattern, path);
     if (params) {
@@ -92,6 +106,7 @@ async function render(notFound: () => RenderResult): Promise<void> {
       break;
     }
   }
+  clearTimeout(slow);
   if (mine !== token) return;
   if (matched && result === null) return;
   result ??= notFound();

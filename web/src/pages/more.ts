@@ -27,7 +27,7 @@ export function morePage(): RenderResult {
     extra.length
       ? h(
           'section',
-          { class: 'stack', 'aria-labelledby': 'more-pages' },
+          { class: 'stack' },
           h('h2', { id: 'more-pages' }, M.morePages),
           h(
             'ul',
@@ -40,7 +40,7 @@ export function morePage(): RenderResult {
       : null,
     h(
       'section',
-      { class: 'stack', 'aria-labelledby': 'more-account' },
+      { class: 'stack' },
       h('h2', { id: 'more-account' }, M.moreAccount),
       h(
         'p',

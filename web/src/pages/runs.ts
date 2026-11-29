@@ -53,7 +53,7 @@ export async function runsPage(): Promise<RenderResult> {
   const weeks = canPrepare
     ? h(
         'section',
-        { class: 'stack', 'aria-labelledby': 'weeks-h' },
+        { class: 'stack' },
         h('h2', { id: 'weeks-h' }, P.weeksTitle),
         h('p', { class: 'muted' }, P.weeksLead),
         problem,
@@ -106,7 +106,7 @@ export async function runsPage(): Promise<RenderResult> {
 
   const list = h(
     'section',
-    { class: 'stack', 'aria-labelledby': 'runs-h' },
+    { class: 'stack' },
     h('h2', { id: 'runs-h' }, P.listTitle),
     dataTable<RunSummary>({
       caption: P.listTitle,
@@ -145,7 +145,7 @@ export async function runsPage(): Promise<RenderResult> {
 
   const queueBox = h(
     'section',
-    { class: 'stack', 'aria-labelledby': 'queue-h' },
+    { class: 'stack' },
     h('h2', { id: 'queue-h' }, P.queueTitle),
     h('p', { class: 'muted' }, P.queueLead),
     dataTable<PayoutException>({

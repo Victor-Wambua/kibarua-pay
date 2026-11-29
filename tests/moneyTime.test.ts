@@ -52,7 +52,7 @@ describe('money', () => {
 
   it('formats as KES 1,250 with a minus sign for a negative', () => {
     assert.equal(formatKes(1250), 'KES 1,250');
-    assert.equal(formatKes(-500), '-KES 500');
+    assert.equal(formatKes(-500), '\u2212KES 500');
     assert.equal(formatAmount(1234567), '1,234,567');
   });
 

@@ -26,7 +26,7 @@ export async function mePage(): Promise<RenderResult> {
 
   const week = h(
     'section',
-    { class: 'stack', 'aria-labelledby': 'wk-h' },
+    { class: 'stack' },
     h('h2', { id: 'wk-h' }, M.weekTitle),
     h(
       'p',
@@ -102,7 +102,7 @@ export async function mePage(): Promise<RenderResult> {
 
   const advances = h(
     'section',
-    { class: 'stack', 'aria-labelledby': 'adv-h' },
+    { class: 'stack' },
     h('h2', { id: 'adv-h' }, M.advancesTitle),
     home.advances.length === 0
       ? h('p', null, M.advancesNone)
@@ -122,7 +122,7 @@ export async function mePage(): Promise<RenderResult> {
 
   const slips = h(
     'section',
-    { class: 'stack', 'aria-labelledby': 'sl-h' },
+    { class: 'stack' },
     h('h2', { id: 'sl-h' }, M.slipsTitle),
     dataTable<HomeView['payslips'][number]>({
       caption: M.slipsTitle,
@@ -166,7 +166,7 @@ export async function mePage(): Promise<RenderResult> {
 
   const disputes = h(
     'section',
-    { class: 'stack', 'aria-labelledby': 'dp-h' },
+    { class: 'stack' },
     h('h2', { id: 'dp-h' }, M.disputesTitle),
     home.disputes.length === 0
       ? h('p', null, M.disputesNone)

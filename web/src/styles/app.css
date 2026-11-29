@@ -500,7 +500,7 @@ fieldset {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  top: 3.25rem;
+  bottom: calc(var(--nav-h, 0px) + 5.5rem);
   z-index: 60;
   max-width: min(92vw, 34rem);
   pointer-events: none;
@@ -1451,4 +1451,30 @@ details.find > div {
 
 .mono {
   white-space: nowrap;
+}
+
+.loading {
+  color: var(--ink-2);
+  padding: var(--s5) 0;
+}
+@media (max-width: 22.5rem) {
+  .nav a {
+    font-size: 0.75rem;
+    padding-inline: 2px;
+  }
+  .nav li {
+    flex: 1 1 0;
+  }
+  .demo-line {
+    flex-wrap: nowrap;
+  }
+  .demo-line p {
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+}
+
+.roster,
+.roll-tools {
+  max-width: 48rem;
 }

@@ -36,10 +36,10 @@ export function parseKes(input: string): number | null {
 
 const grouped = new Intl.NumberFormat('en-KE', { maximumFractionDigits: 0 });
 
-/** "KES 1,250". Negative amounts read "-KES 500". */
+/** "KES 1,250". Negative amounts read "−KES 500" with a true minus sign (U+2212), which a line break cannot split from its figure. */
 export function formatKes(n: number): string {
   const body = `${CURRENCY} ${grouped.format(Math.abs(n))}`;
-  return n < 0 ? `-${body}` : body;
+  return n < 0 ? `\u2212${body}` : body;
 }
 
 /** The number alone, for table cells whose column header already says KES. */

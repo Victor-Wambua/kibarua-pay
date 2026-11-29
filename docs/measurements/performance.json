@@ -1,0 +1,53 @@
+{
+  "measuredAt": "2026-11-29T21:59:32.324Z",
+  "viewport": "390x844 @2x, mobile emulation",
+  "bundle": {
+    "firstLoadJsGzip": 23612,
+    "firstLoadCssGzip": 6055,
+    "firstLoadHtmlGzip": 943,
+    "firstLoadTotalGzip": 33950,
+    "lazyJsGzip": 81945,
+    "lazyWasmGzip": 337237
+  },
+  "results": {
+    "unthrottled": {
+      "signInPaintedMs": 43,
+      "engineReadyAfterFirstTouchMs": 246,
+      "signInToOverviewMs": 63,
+      "screenChangeMs": [
+        226,
+        33,
+        31,
+        32
+      ],
+      "vitals": {
+        "lcp": 40,
+        "cls": 0,
+        "inp": 40
+      },
+      "marks": {},
+      "transferBytesSignInScreen": 93529,
+      "transferBytesWithEngine": 998160
+    },
+    "cpu4x-slow4g": {
+      "signInPaintedMs": 980,
+      "engineReadyAfterFirstTouchMs": 956,
+      "signInToOverviewMs": 83,
+      "screenChangeMs": [
+        263,
+        36,
+        68,
+        65
+      ],
+      "vitals": {
+        "lcp": 844,
+        "cls": 0,
+        "inp": 40
+      },
+      "marks": {},
+      "transferBytesSignInScreen": 93529,
+      "transferBytesWithEngine": 998160
+    },
+    "offlineReloadWithSessionMs": 79
+  }
+}

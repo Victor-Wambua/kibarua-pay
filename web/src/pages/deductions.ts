@@ -92,16 +92,11 @@ export async function deductionsPage(): Promise<RenderResult> {
       h('div', null, h('h1', { id: 'page-title', tabindex: '-1' }, D.title), h('p', null, D.lead)),
     ),
     form
-      ? h(
-          'section',
-          { class: 'panel stack', 'aria-labelledby': 'ded-new' },
-          h('h2', { id: 'ded-new' }, D.newTitle),
-          form.el,
-        )
+      ? h('section', { class: 'panel stack' }, h('h2', { id: 'ded-new' }, D.newTitle), form.el)
       : h('p', { class: 'muted' }, D.readOnly),
     h(
       'section',
-      { class: 'stack', 'aria-labelledby': 'ded-list' },
+      { class: 'stack' },
       h('h2', { id: 'ded-list' }, D.listTitle),
       dataTable<DeductionRow>({
         caption: D.listTitle,

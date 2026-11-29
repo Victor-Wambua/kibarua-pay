@@ -105,15 +105,10 @@ export async function dashboardPage(): Promise<RenderResult> {
   return pageOf(
     M.title,
     pageHead(M.title, M.lead),
+    h('section', { class: 'stack' }, h('h2', { id: 'd-att' }, M.attention), attention),
     h(
       'section',
-      { class: 'stack', 'aria-labelledby': 'd-att' },
-      h('h2', { id: 'd-att' }, M.attention),
-      attention,
-    ),
-    h(
-      'section',
-      { class: 'stack', 'aria-labelledby': 'd-glance' },
+      { class: 'stack' },
       h('h2', { id: 'd-glance' }, M.glance),
       h(
         'dl',
@@ -145,7 +140,7 @@ export async function dashboardPage(): Promise<RenderResult> {
     ),
     h(
       'section',
-      { class: 'stack', 'aria-labelledby': 'd-cost' },
+      { class: 'stack' },
       h('h2', { id: 'd-cost' }, M.cost),
       h('p', { class: 'muted' }, M.costLead),
       ...costTables,

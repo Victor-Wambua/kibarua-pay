@@ -122,14 +122,14 @@ export async function reviewPage(): Promise<RenderResult> {
     pageHead(M.title, M.lead),
     h(
       'section',
-      { class: 'qsection', 'aria-labelledby': 'rv-dup' },
+      { class: 'qsection' },
       h('h2', { id: 'rv-dup' }, M.dupTitle, h('span', { class: 'qcount' }, `(${pairs.length})`)),
       h('p', { class: 'muted' }, M.dupLead),
       pairs.length ? h('ul', { class: 'qlist' }, ...pairs.map(pairItem)) : empty(M.dupNone),
     ),
     h(
       'section',
-      { class: 'qsection', 'aria-labelledby': 'rv-ghost' },
+      { class: 'qsection' },
       h(
         'h2',
         { id: 'rv-ghost' },

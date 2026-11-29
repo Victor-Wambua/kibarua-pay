@@ -7,7 +7,11 @@ simulated: no money moves.**
 **[Live demo](https://victor-wambua.github.io/kibarua-pay/) | [Source](https://github.com/Victor-Wambua/kibarua-pay) | [Case study](docs/CASE-STUDY.md)**
 · [Product](docs/PRODUCT.md) · [Decisions](docs/DECISIONS.md) · [Threat model](docs/THREATS.md) · [Acceptance](docs/ACCEPTANCE.md) · [UX review](docs/UX-REVIEW.md)
 
-<!-- SCREENSHOTS -->
+| Muster roll, 390 px                                                                                  | Pay run, 390 px                                                      | Payslip, 390 px                                      | Manager overview, 1440 px (dark)                                                      |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| ![The muster roll at 390 px: workers with a status chip each](docs/screenshots/muster-390-light.png) | ![A pay run with its exceptions](docs/screenshots/run-390-light.png) | ![A payslip](docs/screenshots/payslip-390-light.png) | ![The manager's overview in the dark theme](docs/screenshots/dashboard-1440-dark.png) |
+
+Every screen at nine widths in light and dark is in [`docs/screenshots/`](docs/screenshots/).
 
 ## What it is, and who it is for
 
@@ -99,7 +103,22 @@ npm run contrast          # computed contrast for every colour pair, both themes
 npm run budget            # first-load and lazy sizes; fails over budget
 ```
 
-<!-- VERIFIED -->
+## What is verified, and what is not
+
+The full table with evidence is [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md). In short:
+
+| Claim                                                                                                        | Evidence                                                                         | Label                                                     |
+| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| 190 unit, integration and property tests pass on Node's SQLite and on the browser's SQLite build (`sql.js`)  | `npm test`, `npm run test:sqljs`                                                 | verified by script                                        |
+| Domain coverage 99.2 % lines, 91.6 % branches (gate: 90 %)                                                   | [`docs/measurements/COVERAGE.txt`](docs/measurements/COVERAGE.txt)               | verified by script                                        |
+| 37 browser tests in Chromium; the guided path also in Firefox and WebKit                                     | `npm run test:e2e`, CI                                                           | verified by script                                        |
+| axe: 108 scans (every screen, 320 and 1440 px, light and dark), 0 violations                                 | [`docs/measurements/axe.json`](docs/measurements/axe.json)                       | verified by script                                        |
+| First load 34 KB gzip (JavaScript 23 KB); the engine and server code (about 420 KB) load when sign-in starts | [`docs/measurements/budget.json`](docs/measurements/budget.json)                 | verified by script                                        |
+| Lighthouse mobile 100 / 100 / 100 / 100 on the local build                                                   | [`docs/measurements/lighthouse-local.md`](docs/measurements/lighthouse-local.md) | lab, scripted                                             |
+| The layout, the flows and the screenshots at 320, 360, 390, 412, 768, 1024, 1280, 1440, 1920                 | [`docs/screenshots/`](docs/screenshots/)                                         | viewed in a real browser by the builder (emulated widths) |
+| A physical phone, tablet or screen reader                                                                    | not run                                                                          | **not verified**                                          |
+| The lead's independent browser pass                                                                          | pending                                                                          | **not verified**                                          |
+| A real payout                                                                                                | does not exist                                                                   | **deviation**, not met                                    |
 
 ## Failure modes
 
