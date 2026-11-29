@@ -199,9 +199,11 @@ export function dataTable<T>(opts: {
   };
   if (typeof ResizeObserver === 'undefined') apply(window.innerWidth);
   else
-    new ResizeObserver((entries) =>
-      apply(entries[0]?.contentRect.width ?? window.innerWidth),
-    ).observe(wrap);
+    // Changing the layout inside the observer's own callback can loop (WebKit reports it as an error), so it is done on the next frame.
+    new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width ?? window.innerWidth;
+      requestAnimationFrame(() => apply(width));
+    }).observe(wrap);
   return wrap;
 }
 

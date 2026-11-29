@@ -224,11 +224,13 @@ export function buildShell(demo: Demo, onSignedOut: () => void): Shell {
   // The phone navigation bar can grow (large text wraps its items), so the page keeps clear of it by its real height.
   if (typeof ResizeObserver !== 'undefined') {
     new ResizeObserver(() => {
-      const fixed = getComputedStyle(nav).position === 'fixed';
-      document.documentElement.style.setProperty(
-        '--nav-h',
-        fixed ? `${nav.offsetHeight}px` : '0px',
-      );
+      requestAnimationFrame(() => {
+        const fixed = getComputedStyle(nav).position === 'fixed';
+        document.documentElement.style.setProperty(
+          '--nav-h',
+          fixed ? `${nav.offsetHeight}px` : '0px',
+        );
+      });
     }).observe(nav);
   }
 

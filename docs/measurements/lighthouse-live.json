@@ -1,0 +1,56 @@
+{
+  "url": "https://victor-wambua.github.io/kibarua-pay/",
+  "measuredAt": "2026-11-29T22:14:14.912Z",
+  "runs": [
+    {
+      "run": 1,
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 1173,
+      "cls": 0,
+      "tbtMs": 0,
+      "transferBytes": 33094,
+      "auditsBelow90": [
+        "cache-insight (0)",
+        "network-dependency-tree-insight (0)",
+        "render-blocking-insight (0.5)"
+      ]
+    },
+    {
+      "run": 2,
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 960,
+      "cls": 0,
+      "tbtMs": 0,
+      "transferBytes": 32586,
+      "auditsBelow90": [
+        "mainthread-work-breakdown (0.5)",
+        "bootup-time (0.5)",
+        "cache-insight (0)",
+        "network-dependency-tree-insight (0)",
+        "render-blocking-insight (0.5)"
+      ]
+    },
+    {
+      "run": 3,
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "lcpMs": 962,
+      "cls": 0,
+      "tbtMs": 0,
+      "transferBytes": 32697,
+      "auditsBelow90": [
+        "cache-insight (0)",
+        "network-dependency-tree-insight (0)",
+        "render-blocking-insight (0.5)"
+      ]
+    }
+  ]
+}
