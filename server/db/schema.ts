@@ -6,7 +6,7 @@ import type { Db } from './core.ts';
  * allow exactly one transition, enforced by a trigger that also checks the two-person rule against identities:
  * the person who decides cannot be the person who recorded, requested, proposed or prepared.
  */
-const APPEND_ONLY = [
+export const APPEND_ONLY_TABLES = [
   'role_rates',
   'job_roles',
   'attendance_entries',
@@ -588,7 +588,7 @@ CREATE INDEX audit_action ON audit_log(action, id);
 `;
 
 const appendOnlyTriggers = (): string =>
-  APPEND_ONLY.map(
+  APPEND_ONLY_TABLES.map(
     (t) => `
 CREATE TRIGGER ${t}_no_update BEFORE UPDATE ON ${t} BEGIN SELECT RAISE(ABORT, '${t} is append-only'); END;
 CREATE TRIGGER ${t}_no_delete BEFORE DELETE ON ${t} BEGIN SELECT RAISE(ABORT, '${t} is append-only'); END;`,
