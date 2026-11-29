@@ -6,11 +6,11 @@ labels: bug
 
 **What happened** (and what you expected)
 
-**Steps** (the demo's Reset button gives a known starting point)
+**Steps** (the demo's Reset demo button gives a known starting point)
 
 1.
 2.
 
 **Where**: browser and version, device, screen width
 
-**Money involved?** If a balance, a closed day or a receipt looks wrong, include the vehicle plate, the day, the amounts and the order of events. Do not include real names or numbers.
+**Pay involved?** If a figure on a roll, a pay run or a payslip looks wrong, include the site, the week, the worker number and the order of events. Do not include real names or numbers.
