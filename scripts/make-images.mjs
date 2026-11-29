@@ -24,30 +24,36 @@ for (const size of [192, 512]) {
 }
 
 const rows = [
-  ['KZA 104D', 'Githurai to CBD', '2,800', '1,400', 'bad'],
-  ['KZA 101A', 'Kawangware to CBD', '3,200', '3,200', 'ok'],
-  ['KZA 102B', 'Ngong Road to CBD', '3,200', '3,200', 'ok'],
-  ['KZA 103C', 'Rongai to CBD', '5,500', '5,000', 'warn'],
+  ['W1001', 'Kamau', 'Mason', 'present', 'Present'],
+  ['W1002', 'Odhiambo', 'Mason', 'half', 'Half day'],
+  ['W1003', 'Mutua', 'Mason', 'late', 'Late, 7 h'],
+  ['W1004', 'Kiptoo', 'Mason', 'present', 'Present, 10 h'],
+  ['W1005', 'Wafula', 'Mason', 'absent', 'Absent'],
 ];
-const social = `<!doctype html><html><body style="margin:0;width:1280px;height:640px;background:#f3f4ee;font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;color:#14201c;position:relative;overflow:hidden">
+const colour = { present: ['#1b6338', '#dfeee3'], half: ['#1e4e8c', '#e1eaf6'], late: ['#7a4f00', '#f6e9c8'], absent: ['#a1252b', '#f8e1e0'] };
+const shape = {
+  present: (c) => `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c}"></span>`,
+  half: (c) => `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid ${c};background:linear-gradient(90deg,${c} 50%,transparent 50%);box-sizing:border-box"></span>`,
+  late: (c) => `<span style="display:inline-block;width:11px;height:11px;background:${c};transform:rotate(45deg);margin:0 2px"></span>`,
+  absent: (c) => `<span style="display:inline-block;width:14px;height:14px;position:relative"><i style="position:absolute;left:6px;top:-1px;width:3px;height:16px;background:${c};transform:rotate(45deg)"></i><i style="position:absolute;left:6px;top:-1px;width:3px;height:16px;background:${c};transform:rotate(-45deg)"></i></span>`,
+};
+const social = `<!doctype html><html><body style="margin:0;width:1280px;height:640px;background:#f2efe6;font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;color:#1c211f;position:relative;overflow:hidden">
 <div style="position:absolute;left:72px;top:60px;display:flex;align-items:center;gap:20px">
   ${icon.replace('<svg ', '<svg width="84" height="84" ')}
-  <div style="font-size:60px;font-weight:700;letter-spacing:-0.02em">Matatu <span style="color:#0b6150">Remit</span></div>
+  <div style="font-size:60px;font-weight:700;letter-spacing:-0.02em">Kibarua <span style="color:#a2410f">Pay</span></div>
 </div>
-<div style="position:absolute;left:72px;top:190px;width:600px;font-size:52px;line-height:1.14;font-weight:600">The daily target, remitted by M-Pesa prompt, in one clear ledger.</div>
-<div style="position:absolute;left:72px;top:470px;width:560px;font-family:system-ui,sans-serif;font-size:25px;line-height:1.4;color:#43524b">Shortfalls, fuel and repair deductions, disputes and the weekly settlement. A demo with invented data.</div>
-<div style="position:absolute;left:72px;bottom:44px;font-family:ui-monospace,Menlo,monospace;font-size:22px;color:#43524b">TypeScript · Hono · SQLite in the browser</div>
-<div style="position:absolute;right:64px;top:92px;width:520px;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums">
-  <div style="font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:#43524b;border-bottom:2px solid #14201c;padding-bottom:8px">Today, by vehicle</div>
-  <table style="width:100%;margin-top:10px;border-collapse:collapse;font-size:22px">
-    ${rows
-      .map(
-        ([p, r, e, got, k]) =>
-          `<tr style="border-bottom:1px solid #cfd5c9"><td style="padding:12px 0"><span style="font-family:ui-monospace,Menlo,monospace;font-weight:700;background:#f5c400;color:#111;border:2px solid #111;border-radius:4px;padding:0 8px">${p}</span><div style="font-size:16px;color:#43524b;margin-top:4px">${r}</div></td><td style="text-align:right;color:#43524b">of ${e}</td><td style="text-align:right;font-weight:700;color:${k === 'ok' ? '#17603a' : k === 'warn' ? '#7a4f00' : '#a1252b'}">${got}</td></tr>`,
-      )
-      .join('')}
-  </table>
-  <div style="margin-top:18px;font-size:20px;color:#a1252b;font-weight:700">Short today: KES 2,300</div>
+<div style="position:absolute;left:72px;top:190px;width:560px;font-size:50px;line-height:1.14;font-weight:600">Who worked, who confirmed it, and what each worker is owed.</div>
+<div style="position:absolute;left:72px;top:410px;width:540px;font-family:system-ui,sans-serif;font-size:25px;line-height:1.4;color:#474f4b">A muster roll, two-person checks, pay runs and payslips. A demo with invented data. The payout is simulated.</div>
+<div style="position:absolute;left:72px;bottom:44px;font-family:ui-monospace,Menlo,monospace;font-size:22px;color:#474f4b">TypeScript · Hono · SQLite in the browser</div>
+<div style="position:absolute;right:56px;top:84px;width:540px;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;background:#fbfaf5;border:2px solid #6a6759;border-radius:4px">
+  <div style="font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:#474f4b;border-bottom:2px solid #1c211f;padding:14px 18px">Muster, Ruaka Apartments · Fri 27 Nov</div>
+  ${rows
+    .map(
+      ([no, name, role, k, word]) =>
+        `<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #d2cbb8"><div><span style="font-family:ui-monospace,Menlo,monospace;color:#474f4b;font-size:18px">${no}</span> <b style="font-size:23px">${name}</b><div style="font-size:15px;color:#474f4b">${role}</div></div><div style="display:flex;align-items:center;gap:9px;background:${colour[k][1]};color:${colour[k][0]};border:1px solid ${colour[k][0]};padding:5px 12px;font-size:19px;font-weight:700">${shape[k](colour[k][0])}${word}</div></div>`,
+    )
+    .join('')}
+  <div style="padding:16px 18px;font-size:19px;color:#1b6338;font-weight:700">Confirmed by Samuel Kimani. The day is locked.</div>
 </div>
 </body></html>`;
 await render(social, 1280, 640, new URL('../docs/social-preview.png', import.meta.url).pathname);

@@ -71,10 +71,15 @@ const PAIRS = [
   ['rule-strong', 'bg', 3, 'Input and button borders on the page'],
   ['rule-strong', 'surface', 3, 'Input and button borders on cards'],
   ['accent', 'surface', 3, 'Accent as a UI indicator (active tab, nav marker)'],
-  ['chart-paid', 'surface', 3, 'Chart: remitted bar'],
-  ['chart-short', 'surface', 3, 'Chart: shortfall bar'],
-  ['chart-target', 'surface', 3, 'Chart: target marker'],
-  ['plate-ink', 'plate-bg', 4.5, 'Number-plate chip text'],
+  ['chart-paid', 'surface', 3, 'Chart: labour cost bar'],
+  ['chart-short', 'surface', 3, 'Chart: overtime bar'],
+  ['chart-target', 'surface', 3, 'Chart: reference marker'],
+  ['warn', 'warn-bg', 4.5, 'Late chip and warning notice text'],
+  ['info', 'info-bg', 4.5, 'Half-day chip and info notice text'],
+  ['ok', 'surface', 4.5, 'Success text on cards'],
+  ['warn', 'surface', 4.5, 'Warning text on cards'],
+  ['info', 'surface', 4.5, 'Info text on cards'],
+  ['ink', 'ok-bg', 4.5, 'Body text on a present chip row'],
 ];
 
 const rows = [];

@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import * as chromeLauncher from 'chrome-launcher';
 import lighthouse from 'lighthouse';
 
-const url = process.env.LH_URL ?? 'http://localhost:4317/';
+const url = process.env.LH_URL ?? 'http://localhost:4405/';
 const tag = /localhost|127\.0\.0\.1/.test(url) ? 'local' : 'live';
 const chrome = await chromeLauncher.launch({
   chromePath: process.env.CHROME_PATH,
