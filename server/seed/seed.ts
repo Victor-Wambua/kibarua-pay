@@ -157,6 +157,10 @@ export async function seedDemo(db: Db, opts: SeedOptions): Promise<SeedResult> {
   const first = addDays(L, -20);
   let t = startOfNairobiDay(first) + 6 * 3_600_000;
   const clock = () => t;
+  /** Stamp the next record this many minutes before the demo's "now", so nothing seeded is dated in the future. */
+  const before = (minutes: number) => {
+    t = opts.now - minutes * 60_000;
+  };
   const at = (date: string, hour: number, minute = 0) => {
     t = startOfNairobiDay(date) + hour * 3_600_000 + minute * 60_000;
   };
@@ -359,7 +363,7 @@ export async function seedDemo(db: Db, opts: SeedOptions): Promise<SeedResult> {
   if (pending.length) {
     for (const p of [...pending]) {
       if (!keepWaiting(p.date, p.site)) {
-        at(today, 7, 30);
+        before(60);
         decideMuster(as('manager'), p.id, 'confirmed', '');
         pending.splice(pending.indexOf(p), 1);
       }
@@ -407,7 +411,7 @@ export async function seedDemo(db: Db, opts: SeedOptions): Promise<SeedResult> {
   decideDeduction(as('manager'), toolId, 'approved', '');
 
   // waiting for a person today
-  at(today, 7, 45);
+  before(50);
   const entry = get<{ id: number }>(
     db,
     `SELECT e.id FROM attendance_entries e JOIN muster_submissions s ON s.id = e.submission_id AND s.status = 'confirmed'
@@ -423,14 +427,14 @@ export async function seedDemo(db: Db, opts: SeedOptions): Promise<SeedResult> {
       reason: 'He left at noon, I marked the whole day by mistake',
       idemKey: 'seed-correction',
     });
-  at(today, 7, 50);
+  before(40);
   requestAdvance(as('foreman'), {
     workerId: workerId.W1025 as number,
     amountKes: 1_500,
     reason: 'Family emergency',
     idemKey: 'seed-adv-pending',
   });
-  at(today, 7, 55);
+  before(30);
   proposeDeduction(as('accountant'), {
     workerId: workerId.W1015 as number,
     kind: 'damage',
@@ -440,7 +444,7 @@ export async function seedDemo(db: Db, opts: SeedOptions): Promise<SeedResult> {
   });
   const pendingSlip = slips.find((s) => s.worker_no === 'W1004');
   if (pendingSlip) {
-    at(today, 8);
+    before(20);
     raiseDispute(workerCtx(pendingSlip.worker_id, 'Kiptoo'), {
       date: addDays(prevEnd, -2),
       message: 'My Wednesday is missing from the list.',

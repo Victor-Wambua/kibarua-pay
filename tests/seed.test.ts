@@ -72,6 +72,58 @@ describe('the demo seed', () => {
   });
 });
 
+describe('seed timestamps come from the demo clock', () => {
+  const TABLES: [string, string[]][] = [
+    ['muster_submissions', ['submitted_at', 'decided_at']],
+    ['corrections', ['requested_at', 'decided_at']],
+    ['advances', ['requested_at', 'decided_at']],
+    ['deductions', ['proposed_at', 'decided_at']],
+    ['disputes', ['created_at', 'resolved_at']],
+    ['pay_runs', ['prepared_at', 'approved_at']],
+    ['acknowledgements', ['at']],
+    ['payout_attempts', ['at']],
+    ['journal_entries', ['at']],
+    ['audit_log', ['at']],
+  ];
+  it('nothing seeded is stamped later than "now", at any time of day, and a roll submitted now is later than all of it', async () => {
+    for (const [date, hour] of [
+      ['2026-11-27', 0.5],
+      ['2026-11-28', 3],
+      ['2026-11-29', 9.5],
+      ['2026-11-30', 23.75],
+    ] as const) {
+      let now = startOfNairobiDay(date) + hour * 3_600_000;
+      const db = openNodeDb();
+      await seedDemo(db, { now, config: TEST_CONFIG, pinHash: await hashSecret(DEMO_PIN, 1000) });
+      for (const [table, cols] of TABLES)
+        for (const col of cols) {
+          const late = db.prepare(`SELECT COUNT(*) n FROM ${table} WHERE ${col} > ?`).get(now) as {
+            n: number;
+          };
+          assert.equal(late.n, 0, `${table}.${col} has a stamp after now (${date} ${hour})`);
+        }
+      const app = createApp({ db, config: TEST_CONFIG, now: () => now });
+      const c = new Client(app);
+      assert.equal((await c.signIn('foreman', DEMO_PIN)).status, 200);
+      const sites = (await c.get('/api/sites')).body.data as { id: number }[];
+      const roster = (await c.get(`/api/muster?siteId=${sites[0]?.id}&date=${date}`)).body.data;
+      now += 60_000;
+      const sent = await c.post('/api/muster', {
+        siteId: sites[0]?.id,
+        date,
+        entries: roster.workers
+          .slice(0, 3)
+          .map((w: { workerId: number }) => ({ workerId: w.workerId, status: 'present' })),
+      });
+      assert.equal(sent.status, 201);
+      const latest = db
+        .prepare(`SELECT MAX(at) m FROM audit_log WHERE action != 'muster.submit'`)
+        .get() as { m: number };
+      assert.ok(latest.m <= now - 60_000);
+    }
+  });
+});
+
 describe('the guided path ("Try this") works from first load, on every day of the week', () => {
   for (const date of [
     '2026-11-23',
