@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, signInAs, signInAsWorker, switchTo, test } from './fixtures.ts';
 
 /**
@@ -102,14 +103,14 @@ test('the guided path: muster, confirm, advance, prepare, exception, self-approv
   await expect(page.getByText(/you received this/i)).toBeVisible();
 });
 
-async function signInAsWorkerFrom(page: import('@playwright/test').Page): Promise<void> {
-  await page.getByRole('button', { name: 'Sign out' }).click();
+async function signInAsWorkerFrom(page: Page): Promise<void> {
+  await page.getByRole('banner').getByRole('button', { name: 'Sign out' }).click();
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   await page.getByRole('button', { name: 'Worker', exact: true }).click();
   await page.getByLabel('Worker number').fill('W1004');
   await page.getByLabel('Phone number').fill('0700000104');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Sign out' })).toBeVisible();
 }
 
 test('a worker sees only their own record and can say "this is wrong" without changing anything', async ({

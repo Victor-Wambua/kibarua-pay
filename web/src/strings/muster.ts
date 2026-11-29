@@ -38,8 +38,7 @@ export const muster = {
   filters: { all: 'Everyone', open: 'Not marked', away: 'Not present' },
   notMarked: 'Not marked',
   elsewhere: (site: string) => `On the ${site} roll`,
-  rowLabel: (no: string, name: string, role: string, status: string) =>
-    `${no} ${name}, ${role}. ${status}. Tap to change.`,
+  rowHint: ' Tap to change.',
   sheetTitle: (no: string, name: string) => `${no} ${name}`,
   hours: 'Hours worked',
   hoursHint: 'In steps of 30 minutes. More than a standard day is overtime.',

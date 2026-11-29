@@ -1247,6 +1247,7 @@ button.row:focus-visible {
 }
 .row-no {
   color: var(--ink-2);
+  white-space: nowrap;
 }
 
 /* A status is a word and a shape as well as a colour. */
@@ -1435,17 +1436,19 @@ details.find > div {
 @media (max-width: 47.99rem) {
   .top {
     padding-block: var(--s2);
-    flex-wrap: nowrap;
   }
   .wordmark {
     font-size: var(--step-1);
   }
   .who {
-    flex-wrap: nowrap;
     gap: var(--s2);
   }
   .who-name,
   .who-sep {
     display: none;
   }
+}
+
+.mono {
+  white-space: nowrap;
 }

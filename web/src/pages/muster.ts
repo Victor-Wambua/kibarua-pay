@@ -148,6 +148,7 @@ export async function musterPage(q: URLSearchParams): Promise<RenderResult> {
   let search = '';
   const list = h('ul', { class: 'roster', 'aria-label': 'Workers' });
   const bar = h('div', { class: 'roll-bar no-print' });
+  const countsLine = h('p', { class: 'muted counts-line' });
   const stateBox = h('div', { class: 'stack-s' });
 
   const persist = () => {
@@ -173,13 +174,13 @@ export async function musterPage(q: URLSearchParams): Promise<RenderResult> {
         'p',
         { class: 'roll-counts' },
         h('strong', null, `${marked} of ${marked + c.none}`),
-        ' marked. ',
-        h('span', { class: 'muted' }, M.counts(c.present, c.half, c.late, c.absent, c.none)),
+        ' marked',
       ),
       pending
         ? button(M.sendNow, { kind: 'primary', onclick: () => void flushNow() })
         : button(M.submit, { kind: 'primary', onclick: () => void trySubmit() }),
     );
+    countsLine.textContent = M.counts(c.present, c.half, c.late, c.absent, c.none);
     bar.hidden = !editable;
   }
 
@@ -218,11 +219,12 @@ export async function musterPage(q: URLSearchParams): Promise<RenderResult> {
               {
                 type: 'button',
                 class: 'row',
-                'aria-label': M.rowLabel(r.workerNo, r.firstName, r.roleName, word),
+                'data-worker': String(r.workerId),
                 onclick: () => markSheet(r),
               },
               who,
               chip,
+              h('span', { class: 'sr-only' }, M.rowHint),
             ),
           );
         const canCorrect =
@@ -294,7 +296,7 @@ export async function musterPage(q: URLSearchParams): Promise<RenderResult> {
     const current0 = draft.marks[String(r.workerId)];
     let status: AttendanceStatus | null = current0?.status ?? null;
     let minutes = current0?.minutes ?? std;
-    openDialog(M.sheetTitle(r.workerNo, r.firstName), (close) => {
+    const sheet = openDialog(M.sheetTitle(r.workerNo, r.firstName), (close) => {
       const hoursBox = h('div', { class: 'stack-s' });
       const buttons = h('div', { class: 'status-grid', role: 'group', 'aria-label': 'Status' });
       const draw = () => {
@@ -399,7 +401,18 @@ export async function musterPage(q: URLSearchParams): Promise<RenderResult> {
           button(M.done, { kind: 'primary', onclick: close }),
         ),
       ];
-    }).classList.add('sheet');
+    });
+    sheet.classList.add('sheet');
+    // The list is redrawn while the sheet is open, so focus goes back to this worker's row by number, not to a removed element.
+    sheet.addEventListener('close', () =>
+      setTimeout(
+        () =>
+          (
+            document.querySelector(`button.row[data-worker="${r.workerId}"]`) as HTMLElement | null
+          )?.focus(),
+        0,
+      ),
+    );
   }
 
   function correction(r: Row, m: Mark): void {

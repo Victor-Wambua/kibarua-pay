@@ -156,7 +156,7 @@ export async function payslipPage(id: number): Promise<RenderResult> {
       ? dataTable({
           caption: L.daysTitle,
           hideCaption: true,
-          compact: true,
+          cardsBelowRem: 28,
           columns: [
             {
               label: L.colDay,

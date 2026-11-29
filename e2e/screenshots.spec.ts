@@ -67,7 +67,7 @@ test("the device matrix: the muster roll, the manager's queue, a run and a paysl
       await shot(page, `run-${w}-${scheme}`);
     }
   }
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('banner').getByRole('button', { name: 'Sign out' }).click();
   await signInAsWorker(page, 'W1004', '0700000104');
   await page
     .getByRole('link', { name: /Open payslip/ })
@@ -105,7 +105,7 @@ test('states: sign-in, error, empty, sheet, offline, flagged, confirmed, dialog,
   await page.getByLabel('Username').fill('foreman');
   await page.getByLabel('PIN').fill('246810');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Sign out' })).toBeVisible();
   await shot(page, 'state-muster-empty-390-light');
   await openDetails(page);
   await shot(page, 'state-demo-details-390-light');
@@ -163,7 +163,7 @@ test('preferences: forced colours, 200 % text, print', async ({ page }) => {
   await goTo(page, '/');
   await shot(page, 'pref-forced-colors-muster-390');
   await page.emulateMedia({ forcedColors: 'none' });
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('banner').getByRole('button', { name: 'Sign out' }).click();
   await signInAsWorker(page, 'W1004', '0700000104');
   await page
     .getByRole('link', { name: /Open payslip/ })

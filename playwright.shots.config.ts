@@ -18,7 +18,7 @@ export default defineConfig({
     ...(chrome ? { launchOptions: { executablePath: chrome } } : {}),
   },
   webServer: {
-    command: 'npm run build && npm run preview',
+    command: 'npm run build && npm run preview:static',
     url: 'http://localhost:4405',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

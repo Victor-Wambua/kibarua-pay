@@ -7,14 +7,15 @@ test('forced colours (Windows high contrast): the app is usable and the focus ri
   await page.emulateMedia({ forcedColors: 'active' });
   await signInAs(page, 'foreman');
   await expect(page.getByRole('button', { name: /W1001 Kamau/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Everyone present' }).focus();
+  await page.locator('main').getByRole('button', { name: 'Everyone present' }).waitFor();
+  await page.keyboard.press('Tab');
   const ring = await page.evaluate(
     () => getComputedStyle(document.activeElement as Element).outlineStyle,
   );
   expect(ring).not.toBe('none');
   // a status is still a word in forced colours
   await page.getByRole('button', { name: 'Everyone present' }).click();
-  await expect(page.getByText('Present').first()).toBeVisible();
+  await expect(page.locator('.chip--present').first()).toHaveText('Present');
 });
 
 test('reduced motion: nothing animates', async ({ page }) => {
@@ -69,10 +70,15 @@ test('print: a payslip prints as a document: no navigation, no demo bar, no butt
   expect(pdf.length).toBeGreaterThan(1000);
   // preferCSSPageSize: the sheet is the A5 the stylesheet asks for (148 x 210 mm)
   const size = await page.evaluate(() => {
-    const rule = [...document.styleSheets]
-      .flatMap((s) => [...s.cssRules])
-      .find((r) => r instanceof CSSPageRule) as CSSPageRule | undefined;
-    return rule?.style.getPropertyValue('size') ?? '';
+    const walk = (rules: CSSRuleList): string[] =>
+      [...rules].flatMap((r) =>
+        r instanceof CSSPageRule
+          ? [r.cssText]
+          : 'cssRules' in r
+            ? walk((r as CSSGroupingRule).cssRules)
+            : [],
+      );
+    return [...document.styleSheets].flatMap((sh) => walk(sh.cssRules)).join(' ');
   });
   expect(size.toLowerCase()).toContain('a5');
 });
@@ -88,6 +94,7 @@ test('dark and light both keep a status as a word with a shape, not colour alone
     await expect(chip).toHaveText('Present');
     const before = await chip.evaluate((e) => getComputedStyle(e, '::before').backgroundColor);
     expect(before).not.toBe('rgba(0, 0, 0, 0)');
-    await page.getByRole('button', { name: 'Sign out' }).click();
+    await page.getByRole('banner').getByRole('button', { name: 'Sign out' }).click();
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   }
 });

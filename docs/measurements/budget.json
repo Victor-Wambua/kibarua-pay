@@ -1,0 +1,18 @@
+{
+  "firstLoad": {
+    "html": 943,
+    "js": 23612,
+    "css": 6055,
+    "other": 3340,
+    "total": 33950
+  },
+  "lazy": {
+    "js": 81945,
+    "wasm": 337237
+  },
+  "budget": {
+    "shellJs": 153600,
+    "firstLoad": 307200
+  },
+  "serviceWorker": 1577
+}

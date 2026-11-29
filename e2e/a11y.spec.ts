@@ -96,13 +96,13 @@ for (const width of WIDTHS) {
 }
 
 async function signInAsWorkerAgain(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('banner').getByRole('button', { name: 'Sign out' }).click();
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   await page.getByRole('button', { name: 'Worker', exact: true }).click();
   await page.getByLabel('Worker number').fill('W1004');
   await page.getByLabel('Phone number').fill('0700000104');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Sign out' })).toBeVisible();
 }
 
 test.afterAll(() => {

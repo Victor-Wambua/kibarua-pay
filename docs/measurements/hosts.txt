@@ -1,0 +1,2 @@
+Hosts contacted by the page (Playwright request log, sign-in and the manager's screens):
+localhost:4405

@@ -11,7 +11,7 @@ test('after one visit the app opens offline with the session intact, and a roll 
   );
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Sign out' })).toBeVisible();
   await expect(page.getByText(/No signal/)).toBeVisible();
   await expect(page.getByText('30 of 30')).toBeVisible();
   await page.getByRole('button', { name: 'Submit roll' }).click();
@@ -55,7 +55,7 @@ test('the page keeps working when browser storage is blocked, and says its chang
   await page.getByLabel('Username').fill('manager');
   await page.getByLabel('PIN').fill('246810');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Sign out' })).toBeVisible();
   await expect(page.locator('#persist-note')).toContainText('not saving this demo', {
     timeout: 10_000,
   });

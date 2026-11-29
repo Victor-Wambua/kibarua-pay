@@ -29,7 +29,7 @@ export default defineConfig({
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: /flows\.spec\.ts/ },
   ],
   webServer: {
-    command: 'npm run build && npm run preview',
+    command: 'npm run build && npm run preview:static',
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
