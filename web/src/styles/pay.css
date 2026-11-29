@@ -37,6 +37,7 @@
 }
 details.how {
   margin-top: var(--s2);
+  font-weight: 400;
 }
 details.how > summary {
   min-height: var(--hit);

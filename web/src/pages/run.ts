@@ -526,7 +526,9 @@ function payoutPanel(view: RunView, payouts: Payouts, role: string | undefined):
           { class: 'stack' },
           h('p', null, h('strong', null, PR.payoutCounts(paid, rejected.length, queued))),
           role === 'accountant'
-            ? h('div', { class: 'cluster' }, runBtn)
+            ? queued === 0
+              ? h('p', { class: 'hint' }, PR.payoutNoneToRun)
+              : h('div', { class: 'cluster' }, runBtn)
             : h('p', { class: 'hint' }, PR.payoutRole),
           msg,
           h(

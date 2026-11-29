@@ -69,7 +69,10 @@ test("the device matrix: the muster roll, the manager's queue, a run and a paysl
   }
   await page.getByRole('button', { name: 'Sign out' }).click();
   await signInAsWorker(page, 'W1004', '0700000104');
-  await page.getByRole('link', { name: /PS-/ }).first().click();
+  await page
+    .getByRole('link', { name: /Open payslip/ })
+    .first()
+    .click();
   await expect(page.locator('main h1').first()).toBeVisible();
   const slipUrl = page.url();
   for (const scheme of SCHEMES) {
@@ -162,7 +165,10 @@ test('preferences: forced colours, 200 % text, print', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'none' });
   await page.getByRole('button', { name: 'Sign out' }).click();
   await signInAsWorker(page, 'W1004', '0700000104');
-  await page.getByRole('link', { name: /PS-/ }).first().click();
+  await page
+    .getByRole('link', { name: /Open payslip/ })
+    .first()
+    .click();
   await page.setViewportSize({ width: 794, height: 1123 });
   await page.emulateMedia({ media: 'print' });
   await shot(page, 'print-payslip-a5');

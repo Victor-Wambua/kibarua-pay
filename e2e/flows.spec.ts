@@ -51,7 +51,12 @@ test('the guided path: muster, confirm, advance, prepare, exception, self-approv
     .first()
     .click();
   await expect(page.getByRole('heading', { name: 'Exceptions' })).toBeVisible();
-  await expect(page.getByText(/negative|more than the pay/i).first()).toBeVisible();
+  await expect(
+    page
+      .locator('main')
+      .getByText(/more than the pay/i)
+      .first(),
+  ).toBeVisible();
 
   // 5. defer the deduction; try to approve your own run and be refused; the manager approves
   await page.getByRole('button', { name: 'Defer this deduction to the next run' }).click();
@@ -89,7 +94,10 @@ test('the guided path: muster, confirm, advance, prepare, exception, self-approv
 
   // 7. a worker opens the payslip and acknowledges it
   await signInAsWorkerFrom(page);
-  await page.getByRole('link', { name: /PS-/ }).first().click();
+  await page
+    .getByRole('link', { name: /Open payslip/ })
+    .first()
+    .click();
   await page.getByRole('button', { name: 'I received this' }).click();
   await expect(page.getByText(/you received this/i)).toBeVisible();
 });

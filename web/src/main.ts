@@ -63,6 +63,8 @@ async function main(): Promise<void> {
     shell.root.querySelector('.nav')?.replaceChildren();
     shell.root.querySelector('.who')?.replaceChildren();
     shell.outlet.replaceChildren(signInPage(() => void begin(), reason, ensureDemo));
+    // The next person to sign in starts at their own first page, not at the page the last person was on.
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     document.title = `${S.signin.title} · ${S.appName}`;
     if (moveFocus) (document.getElementById('page-title') as HTMLElement | null)?.focus();
   }

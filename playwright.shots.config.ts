@@ -13,13 +13,14 @@ export default defineConfig({
   timeout: 600_000,
   use: {
     baseURL: 'http://localhost:4405',
+    actionTimeout: 15_000,
     ...devices['Desktop Chrome'],
     ...(chrome ? { launchOptions: { executablePath: chrome } } : {}),
   },
   webServer: {
     command: 'npm run build && npm run preview',
     url: 'http://localhost:4405',
-    reuseExistingServer: false,
+    reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
 });

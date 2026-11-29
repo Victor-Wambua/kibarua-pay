@@ -57,7 +57,7 @@ test('print: a payslip prints as a document: no navigation, no demo bar, no butt
 }) => {
   await signInAsWorker(page, 'W1004', '0700000104');
   await page
-    .getByRole('link', { name: /Payslip|PS-/ })
+    .getByRole('link', { name: /Open payslip/ })
     .first()
     .click();
   await expect(page.locator('main h1').first()).toBeVisible();

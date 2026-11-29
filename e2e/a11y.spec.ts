@@ -77,7 +77,7 @@ for (const width of WIDTHS) {
       await switchTo(page, 'manager');
       await goTo(page, '/runs');
       await page
-        .getByRole('link', { name: /Open|View|Week/ })
+        .getByRole('link', { name: /Open run for/ })
         .first()
         .click();
       await expect(page.locator('main h1').first()).toBeVisible();
@@ -86,7 +86,7 @@ for (const width of WIDTHS) {
       await goTo(page, '/');
       await scan(page, 'worker home', width, scheme);
       await page
-        .getByRole('link', { name: /Payslip|PS-/ })
+        .getByRole('link', { name: /Open payslip/ })
         .first()
         .click();
       await expect(page.locator('main h1').first()).toBeVisible();
