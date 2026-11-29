@@ -120,7 +120,6 @@ test('states: sign-in, error, empty, sheet, offline, flagged, confirmed, dialog,
   await openDetails(page);
   await page.getByLabel('Pretend there is no signal').uncheck();
   await page.getByRole('button', { name: 'Details' }).click();
-  await page.getByRole('button', { name: 'Send now' }).click();
   await expect(page.getByText(/Submitted by Peter Otieno/)).toBeVisible();
   await shot(page, 'state-muster-submitted-390-light');
   await goTo(page, '/days');

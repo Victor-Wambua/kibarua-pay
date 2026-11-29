@@ -21,7 +21,6 @@ test('after one visit the app opens offline with the session intact, and a roll 
     ),
   ).toBeVisible();
   await context.setOffline(false);
-  await page.getByRole('button', { name: 'Send now' }).click();
   await expect(page.getByText(/Submitted by Peter Otieno/)).toBeVisible();
 });
 

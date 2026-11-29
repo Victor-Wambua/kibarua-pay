@@ -49,6 +49,8 @@ const statusWord = (m: Mark | undefined): string => {
   return S.status[m.status] ?? m.status;
 };
 
+let connectionWatch: AbortController | null = null;
+
 /** The roll for one site and day: the screen a foreman uses outdoors, with one hand, with or without a signal. */
 export async function musterPage(q: URLSearchParams): Promise<RenderResult> {
   const me = current();
@@ -275,6 +277,11 @@ export async function musterPage(q: URLSearchParams): Promise<RenderResult> {
     drawList();
     drawBar();
   };
+  // The no-signal switch and the browser's own online and offline events change the notice at once.
+  connectionWatch?.abort();
+  connectionWatch = new AbortController();
+  for (const ev of ['online', 'offline'])
+    window.addEventListener(ev, () => drawState(), { signal: connectionWatch.signal });
 
   function setMark(r: Row, m: Mark | null): void {
     if (m) draft.marks[String(r.workerId)] = m;

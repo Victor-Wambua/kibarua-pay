@@ -161,6 +161,7 @@ export const pay = {
       `${paid} paid (simulated), ${rejected} rejected, ${queued} queued`,
     payoutNoLines: 'No payout lines. Nobody in this run has pay to receive.',
     payoutRole: 'Only the accountant runs the payout.',
+    showLines: (n: number) => (n === 1 ? 'Show the payout line' : `Show all ${n} payout lines`),
     payoutWorker: 'Worker',
     payoutAmount: 'Amount',
     payoutNumber: 'Number at approval',

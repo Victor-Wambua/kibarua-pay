@@ -257,6 +257,8 @@ export async function runPage(id: number): Promise<RenderResult> {
       : null;
 
   // ---- lines ---------------------------------------------------------------------------------------------------------------
+  const daysText = (l: RunLineView): string =>
+    `${l.days.filter((d) => d.status !== 'absent').length} days, ${hoursText(l.regularMinutes + l.overtimeMinutes)}`;
   const lineDetails = (l: RunLineView): HTMLElement =>
     h(
       'details',
@@ -265,6 +267,21 @@ export async function runPage(id: number): Promise<RenderResult> {
       h(
         'div',
         { class: 'stack-s' },
+        h(
+          'ul',
+          { class: 'plain how-list how-totals' },
+          h(
+            'li',
+            null,
+            `${P.colOvertime}: `,
+            h('span', { class: 'nowrap' }, hoursText(l.overtimeMinutes)),
+          ),
+          h('li', null, `${P.colGross}: `, money(l.grossKes + l.adjustKes)),
+          h('li', null, `${P.colDeductions}: `, money(l.deductionsKes)),
+          l.payslipId
+            ? h('li', null, h('a', { href: `#/payslip/${l.payslipId}` }, `${P.payslip}`))
+            : null,
+        ),
         l.days.length ? h('h3', null, P.daysHead) : null,
         l.days.length
           ? h(
@@ -305,8 +322,7 @@ export async function runPage(id: number): Promise<RenderResult> {
   const linesTable = dataTable<RunLineView>({
     caption: P.linesTitle,
     hideCaption: true,
-    wide: true,
-    cardsBelowRem: 52,
+    compact: true,
     empty: empty(P.nothingToPay),
     columns: [
       {
@@ -319,19 +335,14 @@ export async function runPage(id: number): Promise<RenderResult> {
             h('span', { class: 'mono nowrap' }, l.workerNo),
             ' ',
             h('strong', null, l.firstName),
-            h('br'),
-            h('small', { class: 'muted' }, l.roleName),
+            h('small', { class: 'muted block' }, l.roleName),
+            h('small', { class: 'muted block sub-days' }, daysText(l)),
             lineDetails(l),
           ),
       },
       {
         label: P.colDays,
-        cell: (l) =>
-          h(
-            'span',
-            { class: 'nowrap' },
-            `${l.days.filter((d) => d.status !== 'absent').length} days, ${hoursText(l.regularMinutes + l.overtimeMinutes)}`,
-          ),
+        cell: (l) => h('span', { class: 'nowrap' }, daysText(l)),
       },
       {
         label: P.colOvertime,
@@ -435,7 +446,7 @@ export async function runPage(id: number): Promise<RenderResult> {
     approveBox,
     h(
       'section',
-      { class: 'stack', 'aria-labelledby': 'ln-h' },
+      { class: 'stack lines-table', 'aria-labelledby': 'ln-h' },
       h('h2', { id: 'ln-h' }, P.linesTitle),
       view.lines.length ? linesTable : empty(P.nothingToPay),
     ),
@@ -518,35 +529,43 @@ function payoutPanel(view: RunView, payouts: Payouts, role: string | undefined):
             ? h('div', { class: 'cluster' }, runBtn)
             : h('p', { class: 'hint' }, PR.payoutRole),
           msg,
-          dataTable({
-            caption: PR.payoutTitle,
-            hideCaption: true,
-            cardsBelowRem: 44,
-            columns: [
-              {
-                label: PR.payoutWorker,
-                rowHeader: true,
-                cell: (p: Payouts[number]) => `${p.line.workerNo} ${p.line.firstName}`,
-              },
-              {
-                label: PR.payoutAmount,
-                num: true,
-                cell: (p: Payouts[number]) => money(p.payout.amountKes),
-              },
-              {
-                label: PR.payoutNumber,
-                cell: (p: Payouts[number]) =>
-                  h('span', { class: 'mono nowrap' }, p.payout.phoneMasked),
-              },
-              { label: PR.payoutStatus, cell: (p: Payouts[number]) => payoutChip(p.payout.status) },
-              {
-                label: PR.payoutRef,
-                cell: (p: Payouts[number]) =>
-                  h('span', { class: 'mono nowrap' }, p.payout.reference),
-              },
-            ],
-            rows: payouts,
-          }),
+          h(
+            'details',
+            { class: 'payout-lines', ...(payouts.length <= 5 ? { open: true } : {}) },
+            h('summary', null, PR.showLines(payouts.length)),
+            dataTable({
+              caption: PR.payoutTitle,
+              hideCaption: true,
+              compact: true,
+              columns: [
+                {
+                  label: PR.payoutWorker,
+                  rowHeader: true,
+                  cell: (p: Payouts[number]) => `${p.line.workerNo} ${p.line.firstName}`,
+                },
+                {
+                  label: PR.payoutAmount,
+                  num: true,
+                  cell: (p: Payouts[number]) => money(p.payout.amountKes),
+                },
+                {
+                  label: PR.payoutNumber,
+                  cell: (p: Payouts[number]) =>
+                    h('span', { class: 'mono nowrap' }, p.payout.phoneMasked),
+                },
+                {
+                  label: PR.payoutStatus,
+                  cell: (p: Payouts[number]) => payoutChip(p.payout.status),
+                },
+                {
+                  label: PR.payoutRef,
+                  cell: (p: Payouts[number]) =>
+                    h('span', { class: 'mono nowrap' }, p.payout.reference),
+                },
+              ],
+              rows: payouts,
+            }),
+          ),
         ),
     rejected.length
       ? h(

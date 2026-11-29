@@ -71,6 +71,40 @@ details.how h3 {
   font-size: var(--step-2);
 }
 
+details.payout-lines > summary {
+  min-height: var(--hit);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+.how-totals {
+  display: grid;
+  gap: var(--s1);
+  margin-bottom: var(--s2);
+}
+@media screen and (min-width: 40rem) {
+  .sub-days {
+    display: none;
+  }
+  .how-totals {
+    display: none;
+  }
+}
+/* On a phone a run line shows the worker and the net pay; the rest is under "How this is worked out". */
+@media screen and (max-width: 39.99rem) {
+  .lines-table table tr > :nth-child(2),
+  .lines-table table tr > :nth-child(3),
+  .lines-table table tr > :nth-child(4),
+  .lines-table table tr > :nth-child(5),
+  .lines-table table tr > :nth-child(7),
+  .payout-lines table tr > :nth-child(3),
+  .payout-lines table tr > :nth-child(5) {
+    display: none;
+  }
+}
+
 /* ---- the payslip ---- */
 .payslip {
   max-width: 36rem;

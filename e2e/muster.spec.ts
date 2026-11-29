@@ -43,8 +43,13 @@ test('the foreman cannot confirm their own roll; the manager can, and the day lo
   await expect(page.getByText(/Waiting for the manager/)).toBeVisible();
   await switchTo(page, 'manager');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await page.getByRole('button', { name: 'Confirm day' }).first().click();
-  await expect(page.getByText(/Confirmed/).first()).toBeVisible();
+  for (let i = 0; i < 3; i += 1) {
+    const confirm = page.getByRole('button', { name: 'Confirm day' }).first();
+    if (!(await confirm.isVisible().catch(() => false))) break;
+    await confirm.click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Confirm day' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+  }
   await switchTo(page, 'foreman');
   await expect(page.getByText(/Confirmed by Samuel Kimani. This day is locked./)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Submit roll' })).toHaveCount(0);
@@ -81,7 +86,7 @@ test('with no signal the roll is saved on the phone, shown as not yet submitted,
   ).toBeVisible();
   await openDetails(page);
   await page.getByLabel('Pretend there is no signal').uncheck();
-  await page.getByRole('button', { name: 'Send now' }).click();
+  // the signal is back: the saved roll goes out by itself, once
   await expect(page.getByText(/Submitted by Peter Otieno/)).toBeVisible();
   // exactly one roll was recorded for the day
   await switchTo(page, 'manager');
