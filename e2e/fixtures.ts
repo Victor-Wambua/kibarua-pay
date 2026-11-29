@@ -42,6 +42,13 @@ export { expect };
 /** Open the page and touch the sign-in form, which is what starts fetching the database engine; wait until it is ready. */
 export async function openApp(page: Page): Promise<void> {
   await page.goto('/');
+  // A session from earlier in the same tab is resumed on load; sign it out so every helper starts from the sign-in page.
+  const resumed = page.getByRole('banner').getByRole('button', { name: 'Sign out' });
+  await page.getByLabel('Username').or(resumed).first().waitFor();
+  if (await resumed.isVisible()) {
+    await resumed.click();
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  }
   await page.getByLabel('Username').focus();
   await expect(page.locator('#boot-status')).toHaveText('The demo is ready.', { timeout: 60_000 });
 }
