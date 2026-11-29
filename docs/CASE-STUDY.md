@@ -59,7 +59,16 @@ The full list is in [DECISIONS.md](DECISIONS.md). The ones that mattered most:
 
 Measured, not invented; the evidence for each is in [ACCEPTANCE.md](ACCEPTANCE.md) and `docs/measurements/`.
 
-<!-- RESULTS -->
+| Measure                         | Result                                                                                                                              | Evidence                                    |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Tests                           | 190 unit, integration and property tests on two SQLite engines; 39 browser tests in Chromium; the guided path in Firefox and WebKit | `npm test`, `npm run test:sqljs`, CI        |
+| Coverage of the domain code     | 99.2 % lines, 91.6 % branches                                                                                                       | `docs/measurements/COVERAGE.txt`            |
+| First load                      | 33 KB gzip (JavaScript 23 KB); the engine and server code, about 420 KB, load when sign-in starts                                   | `docs/measurements/budget.json`             |
+| Lighthouse mobile (local build) | 100 / 100 / 100 / 100, LCP 1.5 s, CLS 0                                                                                             | `docs/measurements/lighthouse-local.md`     |
+| Throttled (4x CPU, Slow 4G)     | Sign-in screen painted in 0.98 s; LCP 0.84 s; offline reload of a signed-in app 79 ms                                               | `docs/measurements/performance.json`        |
+| Accessibility                   | axe: 108 scans of every screen at 320 and 1440 px in both themes, 0 violations; 37 contrast pairs all pass                          | `docs/measurements/axe.json`, `CONTRAST.md` |
+| The 30-worker roll              | 9 taps for everyone present plus three exceptions plus submit (scripted). A hypothesis, not a time on a real phone.                 | `e2e/muster.spec.ts`                        |
+| What was not measured           | Time on a real phone, a screen reader, real foremen, real signal                                                                    | `docs/ACCEPTANCE.md`                        |
 
 ## What I would do next
 
