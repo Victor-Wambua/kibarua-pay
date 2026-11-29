@@ -88,7 +88,7 @@ test('with no signal the roll is saved on the phone, shown as not yet submitted,
   await expect(page.getByText(/Submitted by Peter Otieno/)).toBeVisible();
   // exactly one roll was recorded for the day
   await switchTo(page, 'manager');
-  await expect(page.getByRole('button', { name: /^Confirm/ })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Confirm day' })).toHaveCount(1);
 });
 
 test("a flagged roll comes back with its marks and the manager's reason, and can be sent again as a new version", async ({
@@ -99,7 +99,7 @@ test("a flagged roll comes back with its marks and the manager's reason, and can
   await page.getByRole('button', { name: 'Submit roll' }).click();
   await expect(page.getByText(/Waiting for the manager/)).toBeVisible();
   await switchTo(page, 'manager');
-  await page.getByRole('button', { name: /^Flag/ }).first().click();
+  await page.getByRole('button', { name: 'Send back' }).first().click();
   await page
     .getByRole('dialog')
     .getByLabel(/What is wrong|Reason|Note/)
