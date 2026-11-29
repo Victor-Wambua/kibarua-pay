@@ -151,7 +151,9 @@ export function createApp({ db, config, now = Date.now }: AppDeps) {
       c.set('ctx', { db, now, actor: session.actor, requestId });
       c.set('csrf', session.csrf);
       c.set('sessionState', 'ok');
-      if (mutating && !csrfOk(c.req.header('x-csrf-token'), session.csrf))
+      // Signing in carries credentials of its own, so it does not need the token of a session it replaces.
+      const signingIn = c.req.path === '/api/auth/login' || c.req.path === '/api/auth/worker-login';
+      if (mutating && !signingIn && !csrfOk(c.req.header('x-csrf-token'), session.csrf))
         throw forbidden('Your page is out of date. Reload and try again.');
     } else {
       c.set('sessionState', session === 'idle' ? 'idle' : 'none');
