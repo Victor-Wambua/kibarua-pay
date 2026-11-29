@@ -84,7 +84,7 @@ export async function runPage(id: number): Promise<RenderResult> {
     run.kind === 'reversal' && run.reason ? h('p', null, run.reason) : null,
     kv([
       [P.site, run.siteName],
-      [P.week, week],
+      [P.week, h('span', { class: 'nowrap' }, week)],
       [P.version, String(run.version)],
       [P.preparedBy, when(run.preparedBy, run.preparedAt)],
       [P.approvedBy, run.state === 'reversal' ? '' : when(run.approvedBy ?? '', run.approvedAt)],

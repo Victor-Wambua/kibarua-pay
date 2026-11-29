@@ -322,31 +322,34 @@ export async function inboxPage(): Promise<RenderResult> {
   return pageOf(
     M.title,
     pageHead(M.title, M.lead),
-    total === 0 ? empty(M.nothing, M.nothingHint) : null,
-    section('in-rolls', M.rolls.title, rolls.length, list(rolls.map(rollItem), M.rolls.none)),
-    section(
-      'in-adv',
-      M.advances.title,
-      pendingAdvances.length,
-      list(pendingAdvances.map(advanceItem), M.advances.none),
-    ),
-    section(
-      'in-cor',
-      M.corrections.title,
-      corrections.length,
-      list(corrections.map(correctionItem), M.corrections.none),
-    ),
-    section(
-      'in-ded',
-      M.deductions.title,
-      deductions.length,
-      list(deductions.map(deductionItem), M.deductions.none),
-    ),
-    section(
-      'in-dis',
-      M.disputes.title,
-      openDisputes.length,
-      list(openDisputes.map(disputeItem), M.disputes.none),
-    ),
+    ...(total === 0
+      ? [empty(M.nothing, M.nothingHint)]
+      : [
+          section('in-rolls', M.rolls.title, rolls.length, list(rolls.map(rollItem), M.rolls.none)),
+          section(
+            'in-adv',
+            M.advances.title,
+            pendingAdvances.length,
+            list(pendingAdvances.map(advanceItem), M.advances.none),
+          ),
+          section(
+            'in-cor',
+            M.corrections.title,
+            corrections.length,
+            list(corrections.map(correctionItem), M.corrections.none),
+          ),
+          section(
+            'in-ded',
+            M.deductions.title,
+            deductions.length,
+            list(deductions.map(deductionItem), M.deductions.none),
+          ),
+          section(
+            'in-dis',
+            M.disputes.title,
+            openDisputes.length,
+            list(openDisputes.map(disputeItem), M.disputes.none),
+          ),
+        ]),
   );
 }

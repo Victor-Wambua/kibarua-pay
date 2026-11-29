@@ -163,7 +163,7 @@ export const pay = {
     payoutRole: 'Only the accountant runs the payout.',
     payoutWorker: 'Worker',
     payoutAmount: 'Amount',
-    payoutNumber: 'Number held',
+    payoutNumber: 'Number at approval',
     payoutStatus: 'Status',
     payoutRef: 'Reference',
     rejectedTitle: 'Rejected lines',

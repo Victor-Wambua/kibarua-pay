@@ -1,5 +1,5 @@
-// Opens the LIVE demo in a fresh browser context (no service worker, no stored data) at 320, 390, 768 and 1440 px, signs in as the
-// owner and as a crew member, visits every screen, and records: HTTP status of the page, console errors, failed requests, hosts
+// Opens the LIVE demo in a fresh browser context (no service worker, no stored data) at 320, 390, 768 and 1440 px, signs in as each
+// role, visits every screen of that role, and records: HTTP status of the page, console errors, failed requests, hosts
 // contacted, sideways scroll, and that the service worker installed. Writes docs/measurements/LIVE.md and live screenshots.
 // Usage: CHROME_PATH=... node scripts/live-check.mjs [url]
 import { chromium } from '@playwright/test';
@@ -11,17 +11,13 @@ const browser = await chromium.launch(exe ? { executablePath: exe } : {});
 mkdirSync('docs/screenshots', { recursive: true });
 const status = (await fetch(url)).status;
 const rows = [];
-const OWNER = [
-  '/',
-  '/days',
-  '/approvals?tab=costs',
-  '/approvals?tab=queries',
-  '/weeks',
-  '/setup?tab=rules',
-  '/setup?tab=vehicles',
-  '/audit?tab=books',
-];
-const CREW = ['/', '/pay', '/costs', '/queries', '/statement'];
+const VIEWS = {
+  foreman: ['/', '/days', '/advances', '/more'],
+  manager: ['/', '/dashboard', '/runs', '/review', '/audit', '/setup', '/more'],
+  accountant: ['/', '/deductions', '/dashboard'],
+  owner: ['/', '/runs', '/setup', '/audit'],
+  auditor: ['/', '/review', '/runs', '/audit'],
+};
 
 for (const width of [320, 390, 768, 1440]) {
   const ctx = await browser.newContext({
@@ -50,30 +46,31 @@ for (const width of [320, 390, 768, 1440]) {
   };
   await page.goto(url);
   await page.getByLabel('Username').focus();
-  await page.getByText('Ready.', { exact: true }).waitFor({ timeout: 60000 });
+  await page.locator('#boot-status').filter({ hasText: 'The demo is ready.' }).waitFor({ timeout: 60000 });
   const swReady = await page.evaluate(async () => {
     const reg = await navigator.serviceWorker.ready;
     return !!reg.active;
   });
-  for (const [who, paths] of [
-    ['owner', OWNER],
-    ['david', CREW],
-  ]) {
+  for (const [who, paths] of Object.entries(VIEWS)) {
     await page.getByLabel('Username').fill(who);
-    await page.getByLabel('PIN').fill('135790');
+    await page.getByLabel('PIN').fill('246810');
     await page.getByRole('button', { name: 'Sign in' }).click();
-    await page.locator('.who strong').waitFor();
+    await page.getByRole('button', { name: 'Sign out' }).waitFor();
     await visit(who, paths);
-    if (who === 'owner')
-      await page.screenshot({ path: `docs/screenshots/live-owner-today-${width}.png` });
-    else {
-      await page.goto(`${url}#/`);
-      await page.waitForTimeout(300);
-      await page.screenshot({ path: `docs/screenshots/live-crew-home-${width}.png` });
-    }
+    await page.goto(`${url}#/`);
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `docs/screenshots/live-${who}-home-${width}.png` });
     await page.getByRole('button', { name: 'Sign out' }).click();
     await page.getByRole('heading', { name: 'Sign in' }).waitFor();
   }
+  // a worker
+  await page.getByRole('button', { name: 'Worker', exact: true }).click();
+  await page.getByLabel('Worker number').fill('W1004');
+  await page.getByLabel('Phone number').fill('0700000104');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign out' }).waitFor();
+  await visit('worker W1004', ['/']);
+  await page.screenshot({ path: `docs/screenshots/live-worker-home-${width}.png` });
   rows.push({
     width,
     swReady,
@@ -88,8 +85,8 @@ await browser.close();
 
 const md = `# Live check
 
-${url} answered HTTP ${status}. Fresh browser context per width (no service worker, no stored data), signed in as the owner and as a crew member,
-every screen visited (${OWNER.length} owner screens, ${CREW.length} crew screens). Run ${new Date().toISOString()} with \`node scripts/live-check.mjs\`.
+${url} answered HTTP ${status}. Fresh browser context per width (no service worker, no stored data), signed in as each of the five staff roles and as a worker,
+every screen of every role visited. Run ${new Date().toISOString()} with \`node scripts/live-check.mjs\`.
 
 | Width | Service worker installed | Console errors | Failed requests | Sideways scroll | Hosts contacted |
 |---|---|---|---|---|---|
