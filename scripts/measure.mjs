@@ -9,17 +9,29 @@ const URL_BASE = process.env.BASE_URL ?? 'http://localhost:4405';
 const exe = process.env.CHROME_PATH;
 
 // ---- bundle sizes (first load versus lazy) ----------------------------------------------------------
-const gz = (name) => gzipSync(readFileSync(new globalThis.URL(`../dist/${name}`, import.meta.url).pathname)).length;
-const indexHtml = readFileSync(new globalThis.URL('../dist/index.html', import.meta.url).pathname, 'utf8');
-const firstNames = [...indexHtml.matchAll(/(?:src|href)="\.\/([^"]+\.(?:js|css|svg|webmanifest|png))"/g)].map((m) => m[1]);
-const allAssets = readdirSync(new globalThis.URL('../dist/assets', import.meta.url).pathname).filter((f) => !f.endsWith('.map'));
+const gz = (name) =>
+  gzipSync(readFileSync(new globalThis.URL(`../dist/${name}`, import.meta.url).pathname)).length;
+const indexHtml = readFileSync(
+  new globalThis.URL('../dist/index.html', import.meta.url).pathname,
+  'utf8',
+);
+const firstNames = [
+  ...indexHtml.matchAll(/(?:src|href)="\.\/([^"]+\.(?:js|css|svg|webmanifest|png))"/g),
+].map((m) => m[1]);
+const allAssets = readdirSync(
+  new globalThis.URL('../dist/assets', import.meta.url).pathname,
+).filter((f) => !f.endsWith('.map'));
 const sum = (names) => names.reduce((s, n) => s + gz(n), 0);
 const bundle = {
   firstLoadJsGzip: sum(firstNames.filter((n) => n.endsWith('.js'))),
   firstLoadCssGzip: sum(firstNames.filter((n) => n.endsWith('.css'))),
   firstLoadHtmlGzip: gz('index.html'),
   firstLoadTotalGzip: gz('index.html') + sum(firstNames),
-  lazyJsGzip: sum(allAssets.filter((f) => f.endsWith('.js') && !firstNames.includes(`assets/${f}`)).map((f) => `assets/${f}`)),
+  lazyJsGzip: sum(
+    allAssets
+      .filter((f) => f.endsWith('.js') && !firstNames.includes(`assets/${f}`))
+      .map((f) => `assets/${f}`),
+  ),
   lazyWasmGzip: sum(allAssets.filter((f) => f.endsWith('.wasm')).map((f) => `assets/${f}`)),
 };
 
@@ -84,7 +96,10 @@ for (const [name, prof] of Object.entries(PROFILES)) {
   );
   const tTouch = Date.now();
   await page.getByLabel('Username').focus();
-  await page.locator('#boot-status').filter({ hasText: 'The demo is ready.' }).waitFor({ timeout: 120000 });
+  await page
+    .locator('#boot-status')
+    .filter({ hasText: 'The demo is ready.' })
+    .waitFor({ timeout: 120000 });
   const demoReady = Date.now() - tTouch;
   const marks = await page.evaluate(() =>
     Object.fromEntries(
@@ -106,7 +121,9 @@ for (const [name, prof] of Object.entries(PROFILES)) {
     const t = Date.now();
     await page.getByRole('link', { name, exact: true }).first().click();
     await page.locator('main h1').first().waitFor({ timeout: 60000 });
-    await page.waitForFunction(() => !document.querySelector('main')?.textContent?.includes('Loading'));
+    await page.waitForFunction(
+      () => !document.querySelector('main')?.textContent?.includes('Loading'),
+    );
     nav.push(Date.now() - t);
   }
   await page.waitForTimeout(500);

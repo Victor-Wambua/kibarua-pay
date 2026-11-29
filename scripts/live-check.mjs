@@ -46,7 +46,10 @@ for (const width of [320, 390, 768, 1440]) {
   };
   await page.goto(url);
   await page.getByLabel('Username').focus();
-  await page.locator('#boot-status').filter({ hasText: 'The demo is ready.' }).waitFor({ timeout: 60000 });
+  await page
+    .locator('#boot-status')
+    .filter({ hasText: 'The demo is ready.' })
+    .waitFor({ timeout: 60000 });
   const swReady = await page.evaluate(async () => {
     const reg = await navigator.serviceWorker.ready;
     return !!reg.active;

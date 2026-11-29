@@ -4,23 +4,9 @@ import { defineConfig, type Plugin } from 'vite';
 
 const at = (rel: string) => fileURLToPath(new URL(rel, import.meta.url));
 
-const GATEWAYS = [
-  process.env.VITE_GATEWAY_URL ?? 'https://mpesa-gateway.victorwambua004.workers.dev',
-  process.env.VITE_SANDBOX_URL ?? 'https://gateway-sbx.victorwambua004.workers.dev',
-]
-  .map((u) => {
-    try {
-      return new URL(u).origin;
-    } catch {
-      return '';
-    }
-  })
-  .filter(Boolean);
-
 /**
  * A content policy in a meta tag (a static host cannot send headers). Production build only: the dev
- * server injects inline styles. `connect-src` names this site and the two M-Pesa gateway hosts, which
- * the page calls only if a visitor chooses one of them when paying. Scripts come from this site only.
+ * server injects inline styles. `connect-src` is this site only: no payment gateway is called by this project. Scripts come from this site only.
  */
 function contentPolicy(): Plugin {
   return {
@@ -31,7 +17,7 @@ function contentPolicy(): Plugin {
         tag: 'meta',
         attrs: {
           'http-equiv': 'Content-Security-Policy',
-          content: `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self' ${GATEWAYS.join(' ')}; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`,
+          content: `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`,
         },
         injectTo: 'head-prepend',
       },
@@ -51,7 +37,7 @@ function offlineCache(): Plugin {
         './manifest.webmanifest',
         './icon-192.png',
         './icon-512.png',
-        // The 337 KB SQLite engine is not fetched on install, so the first visit stays small; it is cached the first time it is used.
+        // The SQLite engine and the server code are not fetched on install, so the first visit stays small; they are cached the first time they are used.
         ...Object.keys(bundle)
           .filter((f) => !f.endsWith('.map') && !f.endsWith('.wasm'))
           .map((f) => `./${f}`),

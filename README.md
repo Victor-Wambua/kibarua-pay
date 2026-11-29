@@ -60,7 +60,7 @@ same files in `server/` and `shared/` are what a Node or Worker deployment would
 
 The main flow:
 
-1. **Muster.** The foreman taps *Everyone present* and changes the exceptions (half day, late with hours, absent). Submitting
+1. **Muster.** The foreman taps _Everyone present_ and changes the exceptions (half day, late with hours, absent). Submitting
    stores the roll in an outbox with its idempotency key, then sends it. With no signal it stays "not yet submitted" on the
    phone and is sent once when the signal returns.
 2. **Two-person check.** The manager confirms (the day locks) or flags (back to the foreman with a reason). A correction after
@@ -105,25 +105,25 @@ npm run budget            # first-load and lazy sizes; fails over budget
 
 What each does, and the test that shows it.
 
-| Failure | What happens | Test |
-|---|---|---|
-| The network drops while the foreman submits | The roll is already in the outbox with its key; it stays "not yet submitted" on the phone and is sent when the signal returns, once | `e2e/muster.spec.ts`, `tests/http.test.ts` |
-| The same roll is sent twice (a retry, a reload, two tabs) | The second is recognised by its key and records nothing | `tests/muster.test.ts`, `tests/http.test.ts` |
-| The browser reloads mid-roll | The draft and any queued roll are in `localStorage` and come back | `e2e/muster.spec.ts` |
-| Two people act on one thing at once (two managers confirm; two accountants prepare) | One wins; the other gets a 409 with a plain reason | `tests/http.test.ts` |
-| A worker is marked on two sites on one day | The second roll is refused naming the other site; a trigger refuses it even without the service | `tests/muster.test.ts` |
-| A duplicate worker (same phone, similar name) | Suggested in a review queue; a person decides; nothing is merged | `tests/review.test.ts` |
-| A day is confirmed twice | The second is refused | `tests/muster.test.ts` |
-| An advance is larger than the pay owed | Recovery is capped at half of what is left; the rest is carried and shown | `tests/charges.test.ts` |
-| An advance is over the limit | Refused at request and again at approval | `tests/charges.test.ts` |
-| A run is approved by its preparer | Refused by the route, the service and the database | `tests/runs.test.ts` |
-| A pay line would be negative | A blocking exception; never in the payout list | `tests/runs.test.ts` |
-| A correction arrives after a run is frozen | It becomes an adjustment in the next run; the frozen run is untouched | `tests/runs.test.ts` |
-| A payout line is rejected | It waits in the exceptions queue; fix the number, retry; never paid twice | `tests/payouts.test.ts` |
-| A gateway is slow, a callback never comes, arrives twice or late | Not applicable: there is no gateway and no callback | `connect-src 'self'` |
-| Storage is full or blocked | The demo falls back to memory and says so; a roll that cannot be stored on the phone is not submitted | `web/src/runtime/runtime.ts` |
-| The clock is wrong | A roll cannot be for a future day or more than 14 days back; times are Nairobi time | `tests/muster.test.ts` |
-| A service worker serves an old build | A "new version is ready, reload" bar appears | `tests/swUpdate.test.ts` |
+| Failure                                                                             | What happens                                                                                                                        | Test                                         |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| The network drops while the foreman submits                                         | The roll is already in the outbox with its key; it stays "not yet submitted" on the phone and is sent when the signal returns, once | `e2e/muster.spec.ts`, `tests/http.test.ts`   |
+| The same roll is sent twice (a retry, a reload, two tabs)                           | The second is recognised by its key and records nothing                                                                             | `tests/muster.test.ts`, `tests/http.test.ts` |
+| The browser reloads mid-roll                                                        | The draft and any queued roll are in `localStorage` and come back                                                                   | `e2e/muster.spec.ts`                         |
+| Two people act on one thing at once (two managers confirm; two accountants prepare) | One wins; the other gets a 409 with a plain reason                                                                                  | `tests/http.test.ts`                         |
+| A worker is marked on two sites on one day                                          | The second roll is refused naming the other site; a trigger refuses it even without the service                                     | `tests/muster.test.ts`                       |
+| A duplicate worker (same phone, similar name)                                       | Suggested in a review queue; a person decides; nothing is merged                                                                    | `tests/review.test.ts`                       |
+| A day is confirmed twice                                                            | The second is refused                                                                                                               | `tests/muster.test.ts`                       |
+| An advance is larger than the pay owed                                              | Recovery is capped at half of what is left; the rest is carried and shown                                                           | `tests/charges.test.ts`                      |
+| An advance is over the limit                                                        | Refused at request and again at approval                                                                                            | `tests/charges.test.ts`                      |
+| A run is approved by its preparer                                                   | Refused by the route, the service and the database                                                                                  | `tests/runs.test.ts`                         |
+| A pay line would be negative                                                        | A blocking exception; never in the payout list                                                                                      | `tests/runs.test.ts`                         |
+| A correction arrives after a run is frozen                                          | It becomes an adjustment in the next run; the frozen run is untouched                                                               | `tests/runs.test.ts`                         |
+| A payout line is rejected                                                           | It waits in the exceptions queue; fix the number, retry; never paid twice                                                           | `tests/payouts.test.ts`                      |
+| A gateway is slow, a callback never comes, arrives twice or late                    | Not applicable: there is no gateway and no callback                                                                                 | `connect-src 'self'`                         |
+| Storage is full or blocked                                                          | The demo falls back to memory and says so; a roll that cannot be stored on the phone is not submitted                               | `web/src/runtime/runtime.ts`                 |
+| The clock is wrong                                                                  | A roll cannot be for a future day or more than 14 days back; times are Nairobi time                                                 | `tests/muster.test.ts`                       |
+| A service worker serves an old build                                                | A "new version is ready, reload" bar appears                                                                                        | `tests/swUpdate.test.ts`                     |
 
 ## Limits and non-goals
 

@@ -12,7 +12,9 @@ const gz = (file) => gzipSync(readFileSync(dist + file)).length;
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 
 const html = readFileSync(dist + 'index.html', 'utf8');
-const named = [...html.matchAll(/(?:src|href)="\.\/([^"]+\.(?:js|css|svg|webmanifest|png))"/g)].map((m) => m[1]);
+const named = [...html.matchAll(/(?:src|href)="\.\/([^"]+\.(?:js|css|svg|webmanifest|png))"/g)].map(
+  (m) => m[1],
+);
 const first = { html: gz('index.html'), js: 0, css: 0, other: 0 };
 for (const f of named) {
   if (f.endsWith('.js')) first.js += gz(f);
@@ -39,8 +41,12 @@ const out = {
 };
 if (process.argv.includes('--json')) console.log(JSON.stringify(out, null, 2));
 else {
-  console.log(`first load: HTML ${kb(first.html)}, JavaScript ${kb(first.js)} (budget ${kb(SHELL_JS)}), CSS ${kb(first.css)}, icons and manifest ${kb(first.other)}; total ${kb(total)} (budget ${kb(FIRST_LOAD)})`);
-  console.log(`lazy, after the visitor starts to sign in: JavaScript ${kb(lazy.js)}, SQLite WebAssembly ${kb(lazy.wasm)}`);
+  console.log(
+    `first load: HTML ${kb(first.html)}, JavaScript ${kb(first.js)} (budget ${kb(SHELL_JS)}), CSS ${kb(first.css)}, icons and manifest ${kb(first.other)}; total ${kb(total)} (budget ${kb(FIRST_LOAD)})`,
+  );
+  console.log(
+    `lazy, after the visitor starts to sign in: JavaScript ${kb(lazy.js)}, SQLite WebAssembly ${kb(lazy.wasm)}`,
+  );
 }
 if (first.js > SHELL_JS || total > FIRST_LOAD) {
   console.error('the first load is over budget');

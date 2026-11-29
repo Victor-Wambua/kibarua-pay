@@ -30,12 +30,21 @@ const rows = [
   ['W1004', 'Kiptoo', 'Mason', 'present', 'Present, 10 h'],
   ['W1005', 'Wafula', 'Mason', 'absent', 'Absent'],
 ];
-const colour = { present: ['#1b6338', '#dfeee3'], half: ['#1e4e8c', '#e1eaf6'], late: ['#7a4f00', '#f6e9c8'], absent: ['#a1252b', '#f8e1e0'] };
+const colour = {
+  present: ['#1b6338', '#dfeee3'],
+  half: ['#1e4e8c', '#e1eaf6'],
+  late: ['#7a4f00', '#f6e9c8'],
+  absent: ['#a1252b', '#f8e1e0'],
+};
 const shape = {
-  present: (c) => `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c}"></span>`,
-  half: (c) => `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid ${c};background:linear-gradient(90deg,${c} 50%,transparent 50%);box-sizing:border-box"></span>`,
-  late: (c) => `<span style="display:inline-block;width:11px;height:11px;background:${c};transform:rotate(45deg);margin:0 2px"></span>`,
-  absent: (c) => `<span style="display:inline-block;width:14px;height:14px;position:relative"><i style="position:absolute;left:6px;top:-1px;width:3px;height:16px;background:${c};transform:rotate(45deg)"></i><i style="position:absolute;left:6px;top:-1px;width:3px;height:16px;background:${c};transform:rotate(-45deg)"></i></span>`,
+  present: (c) =>
+    `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c}"></span>`,
+  half: (c) =>
+    `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid ${c};background:linear-gradient(90deg,${c} 50%,transparent 50%);box-sizing:border-box"></span>`,
+  late: (c) =>
+    `<span style="display:inline-block;width:11px;height:11px;background:${c};transform:rotate(45deg);margin:0 2px"></span>`,
+  absent: (c) =>
+    `<span style="display:inline-block;width:14px;height:14px;position:relative"><i style="position:absolute;left:6px;top:-1px;width:3px;height:16px;background:${c};transform:rotate(45deg)"></i><i style="position:absolute;left:6px;top:-1px;width:3px;height:16px;background:${c};transform:rotate(-45deg)"></i></span>`,
 };
 const social = `<!doctype html><html><body style="margin:0;width:1280px;height:640px;background:#f2efe6;font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;color:#1c211f;position:relative;overflow:hidden">
 <div style="position:absolute;left:72px;top:60px;display:flex;align-items:center;gap:20px">

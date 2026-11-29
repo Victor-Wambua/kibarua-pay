@@ -25,14 +25,14 @@ site loses a week's wages to a name that never turned up. Both are small amounts
 
 ## Users and context
 
-| Person | Device and place | Connectivity | Needs |
-|---|---|---|---|
-| **Foreman** (site supervisor) | Cheap Android phone, outdoors, one hand, morning and evening | Patchy. Often none on site. | Mark 30 people in about two minutes; never lose a roll; know what is still "not yet submitted". |
-| **Site manager** | Phone and laptop, site office | Fair | Confirm or flag each day; approve advances; approve a pay run prepared by someone else. |
-| **Accountant** | Laptop, head office | Good | Prepare the weekly run, see what blocks it, resolve it, run the payout. |
-| **Worker** | Cheap phone, low data, may share the phone | Poor, low data | See days worked, the daily rate, advances taken and what they will receive; say "I received this" or "this is wrong". |
-| **Employer / owner** | Phone and laptop | Fair | See labour cost per site and week, overtime, advances outstanding, disputes, anything needing a person. |
-| **Auditor** | Laptop | Good | Read everything, change nothing; run the ghost-worker and duplicate checks; check the books balance. |
+| Person                        | Device and place                                             | Connectivity                | Needs                                                                                                                 |
+| ----------------------------- | ------------------------------------------------------------ | --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **Foreman** (site supervisor) | Cheap Android phone, outdoors, one hand, morning and evening | Patchy. Often none on site. | Mark 30 people in about two minutes; never lose a roll; know what is still "not yet submitted".                       |
+| **Site manager**              | Phone and laptop, site office                                | Fair                        | Confirm or flag each day; approve advances; approve a pay run prepared by someone else.                               |
+| **Accountant**                | Laptop, head office                                          | Good                        | Prepare the weekly run, see what blocks it, resolve it, run the payout.                                               |
+| **Worker**                    | Cheap phone, low data, may share the phone                   | Poor, low data              | See days worked, the daily rate, advances taken and what they will receive; say "I received this" or "this is wrong". |
+| **Employer / owner**          | Phone and laptop                                             | Fair                        | See labour cost per site and week, overtime, advances outstanding, disputes, anything needing a person.               |
+| **Auditor**                   | Laptop                                                       | Good                        | Read everything, change nothing; run the ghost-worker and duplicate checks; check the books balance.                  |
 
 Kenyan context shaping the design: pay is weekly, in cash or by M-Pesa; workers are known by first name and a
 worker number; phones are shared and numbers change; data is expensive (small payloads, no media); power cuts
@@ -53,18 +53,18 @@ Each has a happy path and the failure paths it must survive. The tests that pin 
 
 1. **Muster roll (foreman).** Pick the site and day. Tap **Everyone present**, then change the exceptions to half
    day, late (with hours) or absent. Submit. The roll shows "not yet submitted" until the server has it.
-   *Fails*: no signal (kept on the phone and sent later, once, because the submit carries an idempotency key);
+   _Fails_: no signal (kept on the phone and sent later, once, because the submit carries an idempotency key);
    tab closed (draft survives); a worker already on another site that day (refused, with the other site named);
    the same roll submitted twice (second is a no-op); a flagged roll (corrected and resubmitted as a new version).
 2. **Two-person attendance check (manager).** Confirm or flag each submitted day. Confirmed days are locked. A
    later correction is a new entry with a reason, confirmed by someone other than the requester.
-   *Fails*: the foreman tries to confirm their own roll (refused by role, by the service and by the database); a
+   _Fails_: the foreman tries to confirm their own roll (refused by role, by the service and by the database); a
    day confirmed twice (second is refused); a correction after the day is already in a frozen run (becomes an
    adjustment in the next run, never an edit).
 3. **Advances and deductions.** The foreman requests an advance for a worker; the manager approves within the
    limit. Deductions (tool loss, other) are explicit lines with a reason and are approved by someone other than
    the proposer. Statutory lines come from an editable example table labelled **illustrative, not current law**.
-   *Fails*: advance above the limit (refused); advance larger than the pay owed (recovery is capped and the rest
+   _Fails_: advance above the limit (refused); advance larger than the pay owed (recovery is capped and the rest
    carries forward); requester approving their own advance (refused).
 4. **Pay run (accountant, then a different approver).** For a site and a week the system computes each worker's
    gross (days, overtime), deductions and net, and lists **exceptions**: negative net, an unconfirmed day, a worker
@@ -72,12 +72,12 @@ Each has a happy path and the failure paths it must survive. The tests that pin 
    deferring a deduction or leaving out an unconfirmed day, which builds a new run and supersedes the old one. The
    preparer cannot approve their own run. An approved run is frozen; the only way back is a reversal, and only
    before any payout line has been paid.
-   *Fails*: preparer approves (refused); approved run edited (refused by the database); the same day pulled into
+   _Fails_: preparer approves (refused); approved run edited (refused by the database); the same day pulled into
    two runs (refused by the database); a correction after approval (adjustment in the next run).
 5. **Payout (simulated).** Approval produces a payout list and a file in a generic bulk-payment layout. The demo
    marks lines "paid (simulated)". A rejected line (a number the simulator treats as unregistered) goes to an
    exceptions queue; fix the number, retry. **No money moves, no gateway is called.**
-   *Fails*: a line paid twice (refused by the database); a rejected line retried forever (needs an explicit,
+   _Fails_: a line paid twice (refused by the database); a rejected line retried forever (needs an explicit,
    audited retry).
 6. **Worker view and payslip.** A worker enters their worker number and phone and sees their own days, rate,
    advances and payslip. "I received this" is recorded. "This is wrong" opens a dispute that the manager resolves,
@@ -122,16 +122,16 @@ All amounts are whole Kenyan shillings (integers). All durations are whole minut
 
 ## Assumptions and risks (all unvalidated)
 
-| # | Assumption or risk | How I would validate it |
-|---|---|---|
-| A1 | A foreman will mark a 30-person roll with one "Everyone present" tap and a few changes. | Time 5 foremen on a real roll on their own phones. |
-| A2 | Foremen keep a phone charged and can open a web app; offline-first is enough without an app install. | Site visits; ask what they carry. |
-| A3 | A second person confirming each day is acceptable overhead, not a bottleneck. | Count how many days sit unconfirmed after a week of use. |
-| A4 | Workers will use a number-and-phone sign-in and understand a payslip. | Show 10 workers a payslip; ask them to find their net and one deduction. |
-| A5 | Weekly pay and a Friday cut-off fit the sites; other cycles exist. | Ask five employers. |
-| R1 | Phone number plus worker number is a weak sign-in; a guesser could read another worker's days. | Penetration-style test with a real roster; consider a PIN. |
-| R2 | Employers may use it to hide unlawful pay. A tool cannot stop that. | Out of scope; stated plainly in the app. |
-| R3 | The simulated payout may be mistaken for a real one. | Labelled on every payout screen; test with first-time viewers. |
+| #   | Assumption or risk                                                                                   | How I would validate it                                                  |
+| --- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| A1  | A foreman will mark a 30-person roll with one "Everyone present" tap and a few changes.              | Time 5 foremen on a real roll on their own phones.                       |
+| A2  | Foremen keep a phone charged and can open a web app; offline-first is enough without an app install. | Site visits; ask what they carry.                                        |
+| A3  | A second person confirming each day is acceptable overhead, not a bottleneck.                        | Count how many days sit unconfirmed after a week of use.                 |
+| A4  | Workers will use a number-and-phone sign-in and understand a payslip.                                | Show 10 workers a payslip; ask them to find their net and one deduction. |
+| A5  | Weekly pay and a Friday cut-off fit the sites; other cycles exist.                                   | Ask five employers.                                                      |
+| R1  | Phone number plus worker number is a weak sign-in; a guesser could read another worker's days.       | Penetration-style test with a real roster; consider a PIN.               |
+| R2  | Employers may use it to hide unlawful pay. A tool cannot stop that.                                  | Out of scope; stated plainly in the app.                                 |
+| R3  | The simulated payout may be mistaken for a real one.                                                 | Labelled on every payout screen; test with first-time viewers.           |
 
 ## Success measures (hypotheses, not results)
 
