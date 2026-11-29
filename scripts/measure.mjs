@@ -1,48 +1,26 @@
 // Lab measurements for docs/ACCEPTANCE.md: bundle sizes, and load and interaction timing on a
 // throttled profile (CPU 4x slower, Slow 4G, then offline). Needs `npm run build` and a running
-// `npm run preview` on :4317. Usage: CHROME_PATH=... node scripts/measure.mjs
+// `npm run preview` on :4405. Usage: CHROME_PATH=... node scripts/measure.mjs
 import { chromium } from '@playwright/test';
-import { readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
-const URL_BASE = process.env.BASE_URL ?? 'http://localhost:4317';
+const URL_BASE = process.env.BASE_URL ?? 'http://localhost:4405';
 const exe = process.env.CHROME_PATH;
 
-// ---- bundle sizes ---------------------------------------------------------------------------------
-const files = [];
-(function walk(dir, prefix = '') {
-  for (const name of readdirSync(dir)) {
-    const p = `${dir}/${name}`;
-    if (statSync(p).isDirectory()) walk(p, `${prefix}${name}/`);
-    else files.push({ name: `${prefix}${name}`, path: p });
-  }
-})(new globalThis.URL('../dist', import.meta.url).pathname);
-const sized = files
-  .filter((f) => !f.name.endsWith('.map'))
-  .map((f) => {
-    const buf = readFileSync(f.path);
-    return { name: f.name, raw: buf.length, gzip: gzipSync(buf).length };
-  });
-const sum = (xs, k) => xs.reduce((s, x) => s + x[k], 0);
-const js = sized.filter((f) => f.name.endsWith('.js') && f.name !== 'sw.js');
-const css = sized.filter((f) => f.name.endsWith('.css'));
-const wasm = sized.filter((f) => f.name.endsWith('.wasm'));
-const html = sized.filter((f) => f.name === 'index.html');
-// The sign-in screen needs no database engine: the 337 KB SQLite WebAssembly is fetched when the visitor first touches the form.
-const signInLoad = [
-  ...html,
-  ...js,
-  ...css,
-  ...sized.filter((f) => ['favicon.svg', 'manifest.webmanifest'].includes(f.name)),
-];
+// ---- bundle sizes (first load versus lazy) ----------------------------------------------------------
+const gz = (name) => gzipSync(readFileSync(new globalThis.URL(`../dist/${name}`, import.meta.url).pathname)).length;
+const indexHtml = readFileSync(new globalThis.URL('../dist/index.html', import.meta.url).pathname, 'utf8');
+const firstNames = [...indexHtml.matchAll(/(?:src|href)="\.\/([^"]+\.(?:js|css|svg|webmanifest|png))"/g)].map((m) => m[1]);
+const allAssets = readdirSync(new globalThis.URL('../dist/assets', import.meta.url).pathname).filter((f) => !f.endsWith('.map'));
+const sum = (names) => names.reduce((s, n) => s + gz(n), 0);
 const bundle = {
-  shellJsGzip: sum(js, 'gzip'),
-  shellJsRaw: sum(js, 'raw'),
-  cssGzip: sum(css, 'gzip'),
-  wasmGzip: sum(wasm, 'gzip'),
-  htmlGzip: sum(html, 'gzip'),
-  signInFirstLoadGzip: sum(signInLoad, 'gzip'),
-  withEngineGzip: sum(signInLoad, 'gzip') + sum(wasm, 'gzip'),
+  firstLoadJsGzip: sum(firstNames.filter((n) => n.endsWith('.js'))),
+  firstLoadCssGzip: sum(firstNames.filter((n) => n.endsWith('.css'))),
+  firstLoadHtmlGzip: gz('index.html'),
+  firstLoadTotalGzip: gz('index.html') + sum(firstNames),
+  lazyJsGzip: sum(allAssets.filter((f) => f.endsWith('.js') && !firstNames.includes(`assets/${f}`)).map((f) => `assets/${f}`)),
+  lazyWasmGzip: sum(allAssets.filter((f) => f.endsWith('.wasm')).map((f) => `assets/${f}`)),
 };
 
 // ---- timing ---------------------------------------------------------------------------------------
@@ -106,7 +84,7 @@ for (const [name, prof] of Object.entries(PROFILES)) {
   );
   const tTouch = Date.now();
   await page.getByLabel('Username').focus();
-  await page.getByText('Ready.', { exact: true }).waitFor({ timeout: 120000 });
+  await page.locator('#boot-status').filter({ hasText: 'The demo is ready.' }).waitFor({ timeout: 120000 });
   const demoReady = Date.now() - tTouch;
   const marks = await page.evaluate(() =>
     Object.fromEntries(
@@ -117,22 +95,18 @@ for (const [name, prof] of Object.entries(PROFILES)) {
     performance.getEntriesByType('resource').reduce((s, r) => s + (r.encodedBodySize || 0), 0),
   );
   const tSign = Date.now();
-  await page.getByLabel('Username').fill('owner');
-  await page.getByLabel('PIN').fill('135790');
+  await page.getByLabel('Username').fill('manager');
+  await page.getByLabel('PIN').fill('246810');
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.getByRole('heading', { name: 'Vehicles today' }).waitFor({ timeout: 120000 });
+  await page.locator('main h1').first().waitFor({ timeout: 120000 });
   const signInToOverview = Date.now() - tSign;
   // navigate between screens: how long a tap takes to show the next screen
   const nav = [];
-  for (const [name, heading] of [
-    ['Days', 'Days'],
-    ['Approvals', 'Approvals'],
-    ['Statements', 'Statements'],
-    ['Today', 'Today'],
-  ]) {
+  for (const name of ['Overview', 'Pay runs', 'Review', 'To decide']) {
     const t = Date.now();
     await page.getByRole('link', { name, exact: true }).first().click();
-    await page.getByRole('heading', { name: heading, level: 1 }).waitFor({ timeout: 60000 });
+    await page.locator('main h1').first().waitFor({ timeout: 60000 });
+    await page.waitForFunction(() => !document.querySelector('main')?.textContent?.includes('Loading'));
     nav.push(Date.now() - t);
   }
   await page.waitForTimeout(500);
@@ -164,7 +138,7 @@ for (const [name, prof] of Object.entries(PROFILES)) {
     });
     const t = Date.now();
     await page.reload({ waitUntil: 'commit' });
-    await page.locator('.who strong').waitFor({ timeout: 120000 });
+    await page.getByRole('button', { name: 'Sign out' }).waitFor({ timeout: 120000 });
     results.offlineReloadWithSessionMs = Date.now() - t;
   }
   await ctx.close();

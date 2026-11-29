@@ -303,6 +303,11 @@ export async function musterPage(q: URLSearchParams): Promise<RenderResult> {
                   status = s;
                   if (s === 'half') minutes = std / 2;
                   else if (s === 'absent') minutes = 0;
+                  else if (
+                    s === 'late' &&
+                    (minutes === 0 || minutes === std / 2 || minutes === std)
+                  )
+                    minutes = std - 30;
                   else if (minutes === 0 || minutes === std / 2) minutes = std;
                   apply(s === 'half' || s === 'absent');
                 },

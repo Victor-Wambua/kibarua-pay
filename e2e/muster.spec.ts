@@ -22,9 +22,6 @@ test('a 30-worker roll is marked with a handful of taps: everyone present, then 
   await tap(() =>
     page.getByRole('dialog').getByRole('button', { name: 'Late', exact: true }).click(),
   );
-  await tap(() =>
-    page.getByRole('dialog').getByRole('button', { name: 'Take off 30 minutes' }).click(),
-  );
   await tap(() => page.getByRole('dialog').getByRole('button', { name: 'Done' }).click());
   // an absence
   await tap(() => page.getByRole('button', { name: /W1012 Otieno/ }).click());

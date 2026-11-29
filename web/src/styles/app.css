@@ -500,7 +500,7 @@ fieldset {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 5rem;
+  top: 3.25rem;
   z-index: 60;
   max-width: min(92vw, 34rem);
   pointer-events: none;

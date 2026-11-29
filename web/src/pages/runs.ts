@@ -71,29 +71,35 @@ export async function runsPage(): Promise<RenderResult> {
             { label: P.colSite, cell: (r) => r.siteName },
             { label: P.colDays, num: true, cell: (r) => P.daysCount(r.confirmedDays) },
             { label: P.colWaiting, cell: (r) => P.waiting(r.waitingRolls) },
-            { label: P.colState, cell: (r) => stateChip(r.state === 'none' ? 'none' : r.state) },
             {
-              label: P.colAction,
+              label: P.colState,
               cell: (r) =>
-                r.runId !== null
-                  ? h(
-                      'a',
-                      {
-                        class: 'btn btn--small',
-                        href: `#/run/${r.runId}`,
-                        'aria-label': P.openFor(r.siteName, weekText(r.periodEnd)),
-                      },
-                      P.open,
-                    )
-                  : button(P.prepare, {
-                      small: true,
-                      kind: 'primary',
-                      ariaLabel: P.prepareFor(r.siteName, weekText(r.periodEnd)),
-                      onclick: (e) => prepare(r, e.currentTarget as HTMLButtonElement),
-                    }),
+                h(
+                  'div',
+                  { class: 'stack-s' },
+                  stateChip(r.state),
+                  r.runId !== null
+                    ? h(
+                        'a',
+                        {
+                          class: 'btn btn--small',
+                          href: `#/run/${r.runId}`,
+                          'aria-label': P.openFor(r.siteName, weekText(r.periodEnd)),
+                        },
+                        P.open,
+                      )
+                    : button(P.prepare, {
+                        small: true,
+                        kind: 'primary',
+                        ariaLabel: P.prepareFor(r.siteName, weekText(r.periodEnd)),
+                        onclick: (e) => prepare(r, e.currentTarget as HTMLButtonElement),
+                      }),
+                ),
             },
           ],
-          rows: periods,
+          rows: periods.filter(
+            (r) => r.runId !== null || r.confirmedDays > 0 || r.waitingRolls > 0,
+          ),
         }),
       )
     : null;
