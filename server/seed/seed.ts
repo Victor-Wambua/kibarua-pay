@@ -441,7 +441,7 @@ export async function seedDemo(db: Db, opts: SeedOptions): Promise<SeedResult> {
   const pendingSlip = slips.find((s) => s.worker_no === 'W1004');
   if (pendingSlip) {
     at(today, 8);
-    raiseDispute(workerCtx(pendingSlip.worker_id, 'Mutua'), {
+    raiseDispute(workerCtx(pendingSlip.worker_id, 'Kiptoo'), {
       date: addDays(prevEnd, -2),
       message: 'My Wednesday is missing from the list.',
       idemKey: 'seed-dispute-2',

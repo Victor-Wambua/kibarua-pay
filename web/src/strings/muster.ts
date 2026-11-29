@@ -1,0 +1,113 @@
+import { formatKes } from '../../../shared/money.ts';
+
+export const muster = {
+  title: 'Muster',
+  leadFor: (site: string, day: string) => `${site}. ${day}.`,
+  prevDay: 'Previous day',
+  nextDay: 'Next day',
+  today: 'Today',
+  day: 'Day',
+  noSite: 'Choose a site',
+  site: 'Site',
+  offlineNotice:
+    'No signal. What you mark is saved on this phone and sent when the signal returns.',
+  cachedNotice: 'No signal, so this is the list as it was last loaded on this phone.',
+  neverLoaded:
+    'No signal, and this day has not been opened on this phone before. Open it once with a signal, then it works without one.',
+  state: {
+    none: 'No roll yet for this day.',
+    draft: (n: number) =>
+      n === 1
+        ? 'Not yet submitted. 1 person marked on this phone.'
+        : `Not yet submitted. ${n} people marked on this phone.`,
+    queued: 'Saved on this phone, not yet submitted. It will be sent when the signal returns.',
+    sending: 'Sending the roll…',
+    submitted: (by: string) => `Submitted by ${by}. Waiting for the manager to confirm.`,
+    confirmed: (by: string) => `Confirmed by ${by}. This day is locked.`,
+    flagged: (note: string) =>
+      `The manager sent this roll back: ${note || 'no reason given'}. The marks are shown again. Fix them and submit again.`,
+    failed: (message: string) => `The last roll from this phone was not accepted: ${message}`,
+  },
+  everyone: 'Everyone present',
+  everyoneDone: (n: number) =>
+    n === 1 ? '1 person marked present.' : `${n} people marked present.`,
+  everyoneNone: 'Everyone is already marked.',
+  find: 'Find a worker',
+  findHint: 'By name or number.',
+  show: 'Show',
+  filters: { all: 'Everyone', open: 'Not marked', away: 'Not present' },
+  notMarked: 'Not marked',
+  elsewhere: (site: string) => `On the ${site} roll`,
+  rowLabel: (no: string, name: string, role: string, status: string) =>
+    `${no} ${name}, ${role}. ${status}. Tap to change.`,
+  sheetTitle: (no: string, name: string) => `${no} ${name}`,
+  hours: 'Hours worked',
+  hoursHint: 'In steps of 30 minutes. More than a standard day is overtime.',
+  more30: 'Add 30 minutes',
+  less30: 'Take off 30 minutes',
+  overtime: (text: string) => `${text} overtime`,
+  rateLine: (rate: number | null) =>
+    rate === null ? 'No daily rate set' : `${formatKes(rate)} a day`,
+  clear: 'Clear mark',
+  done: 'Done',
+  counts: (p: number, h: number, l: number, a: number, n: number) =>
+    `Present ${p}, half ${h}, late ${l}, absent ${a}, not marked ${n}`,
+  submit: 'Submit roll',
+  submitting: 'Submitting…',
+  sendNow: 'Send now',
+  confirmTitle: 'Submit with people not marked?',
+  confirmBody: (n: number) =>
+    `${n === 1 ? '1 person is' : `${n} people are`} not marked. They will not be on this roll and will not be paid for this day. If they were not there, mark them absent.`,
+  confirmOk: 'Submit anyway',
+  sent: 'Roll submitted. It is waiting for the manager.',
+  queuedToast:
+    'No signal. The roll is saved on this phone and will be sent when the signal returns.',
+  sentLater: 'The saved roll was sent.',
+  nothingToSubmit: 'Mark at least one person first.',
+  correct: 'Ask for a correction',
+  correctTitle: (name: string, day: string) => `Correct ${name}, ${day}`,
+  correctLead:
+    'A confirmed day is locked. A correction is a new entry with a reason, and a different person has to confirm it.',
+  correctStatus: 'What should it say?',
+  correctHours: 'Hours worked',
+  correctHoursHint: 'Only for present or late, like 7.5 for seven and a half hours.',
+  correctReason: 'Reason',
+  correctReasonHint: 'For example: he left at noon and I marked the whole day.',
+  correctSubmit: 'Send correction',
+  correctDone: 'Correction sent to the manager.',
+  borrow: 'Add a worker from another site',
+  borrowHint:
+    "Use this when someone from another site worked here today. A person already on another site's roll that day is refused.",
+  borrowNo: 'Worker number',
+  borrowFind: 'Find',
+  borrowAdd: 'Add to this roll',
+  borrowAdded: (name: string) => `${name} added to this roll. Mark them.`,
+  readOnly: 'You can look at this roll. Only a foreman or manager records one.',
+  daysTitle: 'Days',
+  daysLead: 'The last two weeks at your site. Tap a day to open its roll.',
+  daysNone: 'No roll',
+  daysUnsent: 'Not yet submitted',
+  daysOpen: 'Open',
+  advancesTitle: 'Advances',
+  advancesLead: (limit: number) =>
+    `Ask for an advance for a worker at your site. The manager decides. One worker can owe at most ${formatKes(limit)} at a time.`,
+  advWorker: 'Worker',
+  advChoose: 'Choose a worker',
+  advAmount: 'Amount',
+  advReason: 'Reason',
+  advReasonHint: 'The manager reads this, so be specific.',
+  advSubmit: 'Ask for advance',
+  advSent: 'Advance request sent to the manager.',
+  advList: 'Your requests',
+  advNone: 'No advance requests yet.',
+  advState: {
+    requested: 'Waiting for the manager',
+    approved: 'Approved',
+    rejected: 'Refused',
+  } as Record<string, string>,
+  advOutstanding: (kes: number) => `${formatKes(kes)} still to be repaid`,
+  moreTitle: 'More',
+  moreAccount: 'Your account',
+  morePages: 'Other pages',
+  moreLead: 'Pages that do not fit in the bar below.',
+};

@@ -303,6 +303,8 @@ export function rosterView(ctx: Ctx, siteId: number, date: string): RosterView {
     date,
   );
   const live = roll && roll.status !== 'flagged' ? roll.id : null;
+  // A flagged roll's marks are shown again so the foreman can fix them and send the roll again.
+  const basis = live ?? (roll?.status === 'flagged' ? roll.id : null);
   const workers = all<{
     id: number;
     worker_no: string;
@@ -325,7 +327,7 @@ export function rosterView(ctx: Ctx, siteId: number, date: string): RosterView {
       ORDER BY w.worker_no`,
     date,
     siteId,
-    live ?? 0,
+    basis ?? 0,
     siteId,
   );
   return {

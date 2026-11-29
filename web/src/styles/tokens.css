@@ -1,0 +1,122 @@
+/*
+ * Design tokens: the only place colours, type, spacing and radii are defined.
+ * Light is "muster paper": warm off-white, near-black ink and one accent, a dark rust. Dark is its own palette (charcoal
+ * with a warm cast, pale ink, a lighter orange), not an inversion. Contrast for every text and UI pairing is computed by
+ * scripts/contrast.mjs and recorded in docs/measurements/CONTRAST.md.
+ */
+:root {
+  color-scheme: light dark;
+
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.1875rem;
+  --step-2: 1.5rem;
+  --step-3: 2rem;
+  --step-4: 2.75rem;
+
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --gutter: 1rem;
+
+  --radius: 4px;
+  --hit: 2.75rem; /* 44px */
+  --rule-w: 1px;
+  --focus-w: 3px;
+
+  --bg: #f2efe6;
+  --surface: #fbfaf5;
+  --surface-2: #e6e1d2;
+  --ink: #1c211f;
+  --ink-2: #474f4b;
+  --rule: #d2cbb8;
+  --rule-strong: #6a6759;
+  --accent: #a2410f;
+  --accent-hover: #7c3109;
+  --on-accent: #ffffff;
+  --ok: #1b6338;
+  --ok-bg: #dfeee3;
+  --warn: #7a4f00;
+  --warn-bg: #f6e9c8;
+  --bad: #a1252b;
+  --bad-bg: #f8e1e0;
+  --info: #1e4e8c;
+  --info-bg: #e1eaf6;
+  --focus: #0b57d0;
+  --chart-paid: #a2410f;
+  --chart-short: #1e4e8c;
+  --chart-target: #1c211f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #121513;
+    --surface: #191d1a;
+    --surface-2: #242924;
+    --ink: #ece8dc;
+    --ink-2: #bab6a7;
+    --rule: #34382f;
+    --rule-strong: #8f8d7e;
+    --accent: #f0975f;
+    --accent-hover: #f7b184;
+    --on-accent: #26120a;
+    --ok: #86d6a0;
+    --ok-bg: #15301f;
+    --warn: #ecc15f;
+    --warn-bg: #352a0b;
+    --bad: #ff9d9a;
+    --bad-bg: #3a1818;
+    --info: #9cc2f5;
+    --info-bg: #14263d;
+    --focus: #8ab4f8;
+    --chart-paid: #f0975f;
+    --chart-short: #9cc2f5;
+    --chart-target: #ece8dc;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #121513;
+  --surface: #191d1a;
+  --surface-2: #242924;
+  --ink: #ece8dc;
+  --ink-2: #bab6a7;
+  --rule: #34382f;
+  --rule-strong: #8f8d7e;
+  --accent: #f0975f;
+  --accent-hover: #f7b184;
+  --on-accent: #26120a;
+  --ok: #86d6a0;
+  --ok-bg: #15301f;
+  --warn: #ecc15f;
+  --warn-bg: #352a0b;
+  --bad: #ff9d9a;
+  --bad-bg: #3a1818;
+  --info: #9cc2f5;
+  --info-bg: #14263d;
+  --focus: #8ab4f8;
+  --chart-paid: #f0975f;
+  --chart-short: #9cc2f5;
+  --chart-target: #ece8dc;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --rule: var(--rule-strong);
+    --ink-2: var(--ink);
+  }
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 1.5rem;
+  }
+}

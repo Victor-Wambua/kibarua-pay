@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kibarua Pay">
+  <rect width="64" height="64" rx="10" fill="#f2efe6"/>
+  <rect x="10" y="12" width="44" height="40" rx="3" fill="#fbfaf5" stroke="#1c211f" stroke-width="2.5"/>
+  <path d="M18 24h28M18 32h28M18 40h20" stroke="#6a6759" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M40 38l5 5 9-12" fill="none" stroke="#a2410f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

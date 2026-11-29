@@ -46,6 +46,8 @@ export interface ApiFetchOptions {
   realFetch: typeof fetch;
   /** Called after a request that may have changed data. A returned promise is awaited before the response is handed back, so a write is durable before it is acknowledged. */
   onWrite?: (path: string, method: string) => void | Promise<void>;
+  /** When true every `/api/` call fails like a dropped connection. The demo's server is inside the page, so this stands in for a far-away server being unreachable. */
+  unreachable?: () => boolean;
   origin?: string;
 }
 
@@ -54,6 +56,7 @@ export function makeApiFetch({
   jar,
   realFetch,
   onWrite,
+  unreachable,
   origin = globalThis.location?.origin ?? 'http://kibarua.local',
 }: ApiFetchOptions): typeof fetch {
   return async (input, init) => {
@@ -62,6 +65,7 @@ export function makeApiFetch({
       origin,
     );
     if (url.origin !== origin || !url.pathname.startsWith('/api/')) return realFetch(input, init);
+    if (unreachable?.()) throw new TypeError('Failed to fetch');
 
     const incoming = new Request(url, init);
     const headers = new Headers(incoming.headers);

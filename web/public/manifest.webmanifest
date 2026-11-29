@@ -1,0 +1,15 @@
+{
+  "name": "Kibarua Pay: pay for casual workers",
+  "short_name": "Kibarua Pay",
+  "description": "Muster roll, two-person checks, pay runs and payslips for casual workers. Demo with invented data.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2efe6",
+  "theme_color": "#a2410f",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
