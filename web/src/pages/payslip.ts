@@ -5,13 +5,14 @@ import { askDialog, button, copyText, dataTable, money, notice } from '../lib/co
 import { h, type Child } from '../lib/dom.ts';
 import { formatDateTime, hoursText, shortDay, weekText } from '../lib/format.ts';
 import { pageOf } from '../lib/page.ts';
-import { payoutChip } from '../lib/pay-ui.ts';
+import { payoutChip, revealAfterRender, runPendingReveal } from '../lib/pay-ui.ts';
 import { refresh, type RenderResult } from '../lib/router.ts';
 import { current } from '../lib/session.ts';
 import { S } from '../strings/index.ts';
 import '../styles/pay.css';
 
 const L = S.pay.slip;
+const hrs = (minutes: number): string => (minutes === 0 ? '0 h' : hoursText(minutes));
 
 /** A payslip a worker can read on a phone and print on A5: no ID number, no bank detail, nothing hidden. */
 export async function payslipPage(id: number): Promise<RenderResult> {
@@ -46,13 +47,18 @@ export async function payslipPage(id: number): Promise<RenderResult> {
   const ackBox = isWorker
     ? h(
         'section',
-        { class: 'panel stack no-print', 'aria-labelledby': 'ack-h' },
+        {
+          id: 'ack-status',
+          class: 'panel stack no-print',
+          tabindex: '-1',
+          'aria-labelledby': 'ack-h',
+        },
         h('h2', { id: 'ack-h' }, L.ackTitle),
         p.state === 'withdrawn'
           ? null
           : p.acknowledgedAt !== null
             ? notice('ok', null, L.acked(formatDateTime(p.acknowledgedAt)))
-            : h('p', null, ''),
+            : null,
         p.state === 'withdrawn'
           ? null
           : h(
@@ -66,6 +72,7 @@ export async function payslipPage(id: number): Promise<RenderResult> {
                       b.disabled = true;
                       try {
                         await api.post(`/api/payslips/${p.id}/acknowledge`, {});
+                        revealAfterRender('ack-status', L.ackDone);
                         toast(L.ackDone);
                         refresh();
                       } catch (err) {
@@ -165,7 +172,7 @@ export async function payslipPage(id: number): Promise<RenderResult> {
               label: L.colHours,
               num: true,
               cell: (d: PayslipView['days'][number]) =>
-                h('span', { class: 'nowrap' }, hoursText(d.minutes)),
+                h('span', { class: 'nowrap' }, hrs(d.minutes)),
             },
             {
               label: L.colPay,
@@ -179,7 +186,7 @@ export async function payslipPage(id: number): Promise<RenderResult> {
     h(
       'p',
       { class: 'muted' },
-      `${L.regular}: ${hoursText(p.regularMinutes)}. ${L.overtime}: ${hoursText(p.overtimeMinutes)}.`,
+      `${L.regular}: ${hrs(p.regularMinutes)}. ${L.overtime}: ${hrs(p.overtimeMinutes)}.`,
     ),
     h('h2', null, L.earningsTitle),
     h(
@@ -218,6 +225,7 @@ export async function payslipPage(id: number): Promise<RenderResult> {
     h('p', { class: 'print-only muted' }, L.printNote),
   );
 
+  runPendingReveal();
   return pageOf(
     title,
     h('p', { class: 'no-print' }, h('a', { href: isWorker ? '#/' : '#/runs' }, `← ${L.back}`)),

@@ -23,10 +23,9 @@ const M = S.manage.review;
 const brief = (w: WorkerBrief) =>
   kv([
     [M.worker, `${w.workerNo} ${w.firstName}`],
-    ['Role', w.roleName],
-    ['Site', w.siteName],
-    ['Phone', w.phoneMasked],
-    ['Recent', M.days28(w.daysLast28)],
+    [M.roleSite, `${w.roleName}, ${w.siteName}`],
+    [M.phone, w.phoneMasked],
+    [M.recent, M.days28(w.daysLast28)],
   ]);
 
 /** Two checks that only suggest: possible duplicate workers, and workers who are paid without recent attendance. */

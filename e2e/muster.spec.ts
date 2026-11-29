@@ -43,10 +43,7 @@ test('the foreman cannot confirm their own roll; the manager can, and the day lo
   await expect(page.getByText(/Waiting for the manager/)).toBeVisible();
   await switchTo(page, 'manager');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await page
-    .getByRole('button', { name: /^Confirm/ })
-    .first()
-    .click();
+  await page.getByRole('button', { name: 'Confirm day' }).first().click();
   await expect(page.getByText(/Confirmed/).first()).toBeVisible();
   await switchTo(page, 'foreman');
   await expect(page.getByText(/Confirmed by Samuel Kimani. This day is locked./)).toBeVisible();
@@ -100,14 +97,8 @@ test("a flagged roll comes back with its marks and the manager's reason, and can
   await expect(page.getByText(/Waiting for the manager/)).toBeVisible();
   await switchTo(page, 'manager');
   await page.getByRole('button', { name: 'Send back' }).first().click();
-  await page
-    .getByRole('dialog')
-    .getByLabel(/What is wrong|Reason|Note/)
-    .fill('Kamau was not on site');
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: /Flag|Send back/ })
-    .click();
+  await page.getByRole('dialog').getByLabel('What is wrong').fill('Kamau was not on site');
+  await page.getByRole('dialog').getByRole('button', { name: 'Send back' }).click();
   await switchTo(page, 'foreman');
   await expect(
     page.getByText(/The manager sent this roll back: Kamau was not on site/),

@@ -587,11 +587,15 @@ function payoutPanel(view: RunView, payouts: Payouts, role: string | undefined):
           h('p', { class: 'muted' }, PR.fileLead),
           button(PR.fileDownload, {
             onclick: async () => {
-              const f = await api.get<{ filename: string; csv: string }>(
-                `/api/runs/${run.id}/payout-file`,
-              );
-              downloadText(f.filename, f.csv);
-              toast(PR.fileDone(f.filename));
+              try {
+                const f = await api.get<{ filename: string; csv: string }>(
+                  `/api/runs/${run.id}/payout-file`,
+                );
+                downloadText(f.filename, f.csv);
+                toast(PR.fileDone(f.filename));
+              } catch (e) {
+                toast(e instanceof Error ? e.message : String(e));
+              }
             },
           }),
         )

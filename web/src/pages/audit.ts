@@ -3,7 +3,7 @@ import type { BookCheck } from '../../../server/domain/books.ts';
 import type { TrialBalanceRow } from '../../../server/domain/journal.ts';
 import type { AuditRow } from '../../../server/domain/reports.ts';
 import { api } from '../lib/api.ts';
-import { dataTable, empty, money, pageHead, status, tabBar } from '../lib/components.ts';
+import { dataTable, empty, pageHead, status, tabBar } from '../lib/components.ts';
 import { h } from '../lib/dom.ts';
 import { formatAmount, formatDateTime } from '../lib/format.ts';
 import { pageOf } from '../lib/page.ts';
@@ -114,8 +114,8 @@ async function booksTab(): Promise<HTMLElement> {
         empty: empty(M.none),
         columns: [
           { label: M.colAccount, rowHeader: true, cell: (r) => `${r.account} ${r.name}` },
-          { label: M.colDebit, num: true, cell: (r) => money(r.debit) },
-          { label: M.colCredit, num: true, cell: (r) => money(r.credit) },
+          { label: M.colDebit, num: true, cell: (r) => formatAmount(r.debit) },
+          { label: M.colCredit, num: true, cell: (r) => formatAmount(r.credit) },
         ],
         rows: d.trialBalance,
         footer: [

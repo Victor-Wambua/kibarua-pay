@@ -3,7 +3,7 @@ import { api } from '../lib/api.ts';
 import { toast } from '../lib/announce.ts';
 import { askDialog, button, dataTable, empty, money, notice, status } from '../lib/components.ts';
 import { h } from '../lib/dom.ts';
-import { hoursText, shortDay, weekText } from '../lib/format.ts';
+import { formatDate, hoursText, shortDay, weekText } from '../lib/format.ts';
 import { pageOf } from '../lib/page.ts';
 import { refresh, type RenderResult } from '../lib/router.ts';
 import { current } from '../lib/session.ts';
@@ -182,7 +182,11 @@ export async function mePage(): Promise<RenderResult> {
                 null,
                 disputeState(d),
                 ' ',
-                h('small', { class: 'muted' }, M.disputeOn(d.payslipNo, d.date)),
+                h(
+                  'small',
+                  { class: 'muted' },
+                  M.disputeOn(d.payslipNo, d.date ? formatDate(d.date) : null),
+                ),
               ),
               h('p', null, d.message),
               d.resolutionNote

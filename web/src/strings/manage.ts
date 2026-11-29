@@ -157,6 +157,9 @@ export const manage = {
       'Very similar first name on the same site': 'Very similar first name on the same site',
     } as Record<string, string>,
     worker: 'Worker',
+    roleSite: 'Role and site',
+    phone: 'Phone',
+    recent: 'Recent work',
     days28: (n: number) => `${n === 1 ? '1 day' : `${n} days`} in the last 28 days`,
     different: 'Different people',
     differentTitle: 'Mark these as different people?',
@@ -225,8 +228,8 @@ export const manage = {
     trialTitle: 'Trial balance',
     trialLead: 'Debits and credits by account. Cash and bank is simulated: no real money moves.',
     colAccount: 'Account',
-    colDebit: 'Debit',
-    colCredit: 'Credit',
+    colDebit: 'Debit (KES)',
+    colCredit: 'Credit (KES)',
     totalRow: 'Total',
   },
   setup: {
@@ -235,9 +238,9 @@ export const manage = {
     leadReadOnly:
       "What the employer has set up. Only the employer changes these, except a worker's phone number.",
     tabs: [
-      ['sites', 'Sites and roles'],
+      ['sites', 'Sites'],
       ['workers', 'Workers'],
-      ['rules', 'Rules and rates'],
+      ['rules', 'Rules'],
     ] as const,
     tabLogins: ['logins', 'Logins'] as const,
     sites: {
@@ -340,9 +343,9 @@ export const manage = {
           ? 'One version saved.'
           : `${n} versions saved. Earlier weeks keep the version that was in force.`,
       colName: 'Line',
-      colKind: 'How it is worked out',
+      colKind: 'Kind',
       colValue: 'Rate or amount',
-      colMin: 'Applies when gross is at least',
+      colMin: 'Minimum gross',
       percentOf: 'Percent of gross',
       flat: 'Flat amount',
       none: 'No lines are set, so no statutory deduction is taken.',

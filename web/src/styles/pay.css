@@ -150,7 +150,7 @@ details.how h3 {
 @media print {
   @page payslip {
     size: A5 portrait;
-    margin: 8mm;
+    margin: 6mm;
   }
   .payslip {
     page: payslip;
@@ -158,18 +158,36 @@ details.how h3 {
     border: 0;
     border-top: 2px solid #000;
     padding: 0;
-    gap: 2mm;
-    font-size: 9.5pt;
+    gap: 1.2mm;
+    font-size: 9pt;
     background: #fff;
     color: #000;
   }
+  .top {
+    display: none !important;
+  }
+  .payslip {
+    line-height: 1.25;
+  }
   .payslip h1 {
-    font-size: 14pt;
+    font-size: 13pt;
+  }
+  .payslip th,
+  .payslip td {
+    padding: 0.3mm 1.5mm;
+    font-size: 8.5pt;
+  }
+  .payslip h3 {
+    font-size: 9pt;
+  }
+  .payslip .slip-head {
+    gap: 1mm;
   }
   .payslip h2 {
-    font-size: 8.5pt;
+    font-size: 8pt;
     color: #000;
     border-bottom: 1px solid #000;
+    padding-bottom: 0;
   }
   .payslip .muted,
   .payslip dt,
@@ -178,6 +196,10 @@ details.how h3 {
   }
   .slip-row {
     border-bottom: 1px dotted #555;
+    padding-bottom: 0;
+  }
+  .slip-kv {
+    gap: 0.3mm;
   }
   .slip-net {
     border-top: 3px double #000;
