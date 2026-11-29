@@ -377,7 +377,7 @@ describe('pay run: frozen means frozen', () => {
         `INSERT INTO pay_runs (site_id, period_start, period_end, kind, version, state, prepared_by, prepared_at, gross_kes, adjust_kes, deductions_kes, net_kes, line_count, idem_key)
          VALUES (?,?,?,'regular',1,'prepared',7,1,0,0,0,0,0,'forged')`,
       )
-      .run(w.siteB, '2026-11-21', '2026-11-27').lastInsertRowid;
+      .run(w.siteB, '2026-11-21', '2026-11-27').lastInsertRowid as number;
     assert.throws(
       () =>
         w.db
@@ -709,6 +709,17 @@ describe('property: any week of attendance prepares, approves and balances', () 
             w.day('a', WEEK[i] as string, marks);
           });
           if (!any) return;
+          const allAbsent = days.every(([a, b, c]) =>
+            [a, b, c].every((m) => m === undefined || m === 'absent'),
+          );
+          if (allAbsent) {
+            assert.equal(
+              code(() => prepare(w)),
+              'unprocessable',
+              'nothing to pay is explained, not a failure',
+            );
+            return;
+          }
           const { id } = prepare(w);
           const v = runView(w.as('accountant'), id);
           assert.equal(
@@ -741,7 +752,54 @@ describe('property: any week of attendance prepares, approves and balances', () 
           assert.equal(dup.length, 0);
         },
       ),
-      { numRuns: 25 },
+      { numRuns: 40 },
+    );
+  });
+});
+
+describe('regression: a week where someone was only ever marked absent', () => {
+  it('a week of nothing but absences says there is nothing to pay instead of failing at approval', async () => {
+    const w = await openWorld();
+    w.day('a', '2026-11-27', { m1: 'absent' });
+    try {
+      prepare(w);
+      assert.fail('should refuse');
+    } catch (e) {
+      assert.match((e as HttpError).message, /marked absent/);
+    }
+  });
+
+  it('an absent-only worker gets no line, yet a later correction to present still pays them through an adjustment', async () => {
+    const w = await openWorld();
+    w.day('a', '2026-11-27', { m1: 'absent', h1: 'present' });
+    const { id } = prepare(w);
+    const v = runView(w.as('accountant'), id);
+    assert.equal(v.lines.length, 1);
+    assert.equal(v.lines[0]?.firstName, 'Achieng');
+    approveRun(w.as('manager'), id);
+    const entry = get<{ id: number }>(
+      w.db,
+      'SELECT id FROM attendance_entries WHERE worker_id = ?',
+      w.w.m1,
+    ) as { id: number };
+    const cid = requestCorrection(w.as('fa'), {
+      entryId: entry.id,
+      status: 'present',
+      reason: 'He was on site all day',
+      idemKey: key(),
+    });
+    const res = decideCorrection(w.as('manager'), cid, 'confirmed', '');
+    assert.equal(
+      get<{ amount_kes: number }>(
+        w.db,
+        'SELECT amount_kes FROM adjustments WHERE id = ?',
+        res.adjustmentId as number,
+      )?.amount_kes,
+      1000,
+    );
+    assert.equal(
+      verifyBooks(w.db).every((c) => c.ok),
+      true,
     );
   });
 });

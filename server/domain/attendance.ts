@@ -152,11 +152,13 @@ interface Claimed {
 }
 
 function claimOf(db: Db, entryId: number): Claimed | undefined {
+  // A day that was only ever marked absent is claimed by a run without having a pay line: it was paid nothing.
   const r = get<{ run_id: number; state: 'prepared' | 'approved'; pay: number }>(
     db,
-    `SELECT r.id AS run_id, r.state, d.base_kes + d.overtime_kes AS pay
-       FROM pay_line_days d JOIN pay_lines l ON l.id = d.line_id JOIN pay_runs r ON r.id = l.run_id
-      WHERE d.entry_id = ? AND r.state IN ('prepared','approved')`,
+    `SELECT r.id AS run_id, r.state,
+            COALESCE((SELECT SUM(d.base_kes + d.overtime_kes) FROM pay_line_days d JOIN pay_lines l ON l.id = d.line_id WHERE d.entry_id = c.ref_id AND l.run_id = r.id), 0) AS pay
+       FROM run_claims c JOIN pay_runs r ON r.id = c.run_id
+      WHERE c.kind = 'day' AND c.ref_id = ? AND r.state IN ('prepared','approved')`,
     entryId,
   );
   return r ? { runId: r.run_id, state: r.state, payKes: r.pay } : undefined;

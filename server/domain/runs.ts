@@ -182,6 +182,7 @@ export function prepareRun(
     ]).sort((a, b) => a - b);
     const statutory = statutoryOn(ctx.db, input.periodEnd);
     const lines: PreparedLine[] = [];
+    const settledEmpty: number[] = [];
     for (const wid of workerIds) {
       const w = get<{ id: number; worker_no: string; first_name: string; role_name: string }>(
         ctx.db,
@@ -218,6 +219,11 @@ export function prepareRun(
         rules: settings.rules,
         recoveryCapBp: settings.recoveryCapBp,
       });
+      // Someone who was only marked absent has nothing to pay or take off: no line and no payslip, but their days are still settled.
+      if (result.items.length === 0) {
+        settledEmpty.push(...result.days.map((d) => d.entryId));
+        continue;
+      }
       lines.push({
         workerId: w.id,
         workerNo: w.worker_no,
@@ -230,7 +236,9 @@ export function prepareRun(
       throw unprocessable(
         unconfirmed.length
           ? `Nothing to pay yet: ${unconfirmed.length} day${unconfirmed.length === 1 ? ' is' : 's are'} waiting for the manager to confirm.`
-          : 'There are no confirmed days for this site in that week.',
+          : settledEmpty.length
+            ? 'Everyone was marked absent in that week, so there is nothing to pay.'
+            : 'There are no confirmed days for this site in that week.',
         'periodEnd',
       );
 
@@ -378,6 +386,7 @@ export function prepareRun(
           detail: `${l.workerNo} ${l.firstName}: ${formatKes(r.carriedKes)} of advances carried to the next run, so they are not left with nothing this week.`,
         });
     }
+    for (const entryId of settledEmpty) claim('day', entryId);
     for (const u of unconfirmed)
       exception({
         kind: 'unconfirmed_day',
