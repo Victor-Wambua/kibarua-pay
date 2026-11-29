@@ -8,7 +8,14 @@ type Kind = 'ok' | 'warn' | 'bad' | 'info';
 
 /** A run's state as a word with a shape. */
 export function stateChip(state: string): HTMLElement {
-  const kind: Kind = state === 'approved' ? 'ok' : state === 'reversed' ? 'bad' : state === 'superseded' ? 'warn' : 'info';
+  const kind: Kind =
+    state === 'approved'
+      ? 'ok'
+      : state === 'reversed'
+        ? 'bad'
+        : state === 'superseded'
+          ? 'warn'
+          : 'info';
   return status(kind, P.state[state] ?? state);
 }
 

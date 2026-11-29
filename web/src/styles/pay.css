@@ -1,0 +1,200 @@
+/* Pay runs, deductions, the payslip and the worker home. Print rules for the payslip are at the end. */
+.block {
+  display: block;
+}
+.run-status:focus,
+.payout:focus {
+  outline: var(--focus-w) solid var(--focus);
+  outline-offset: 2px;
+}
+.run-status .kv dd {
+  min-width: 0;
+}
+.exceptions {
+  display: grid;
+  gap: var(--s3);
+}
+.exception {
+  border: var(--rule-w) solid var(--rule-strong);
+  border-left-width: 5px;
+  border-radius: var(--radius);
+  padding: var(--s3) var(--s4);
+  background: var(--surface);
+}
+.exception p {
+  max-width: none;
+}
+.net {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+}
+@media screen and (max-width: 51.99rem) {
+  .net {
+    align-items: flex-start;
+  }
+}
+details.how {
+  margin-top: var(--s2);
+}
+details.how > summary {
+  min-height: var(--hit);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+details.how h3 {
+  font-size: var(--step--1);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-2);
+}
+.how-list li + li {
+  margin-top: var(--s1);
+}
+.rejected {
+  border-color: var(--bad);
+}
+.estimate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: baseline;
+  font-size: var(--step-1);
+  max-width: none;
+}
+.estimate strong {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+}
+
+/* ---- the payslip ---- */
+.payslip {
+  max-width: 36rem;
+  padding: var(--s4);
+  background: var(--surface);
+  border: var(--rule-w) solid var(--rule-strong);
+  border-top: 4px solid var(--ink);
+  display: grid;
+  gap: var(--s3);
+}
+.payslip h2 {
+  font-size: var(--step-0);
+  font-family: var(--font-text);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  border-bottom: var(--rule-w) solid var(--rule);
+  padding-bottom: var(--s1);
+}
+.payslip p {
+  max-width: none;
+}
+.slip-brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--accent);
+}
+.slip-head {
+  display: grid;
+  gap: var(--s2);
+}
+.slip-kv {
+  margin: 0;
+  display: grid;
+  gap: var(--s1);
+}
+.slip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s3);
+  border-bottom: var(--rule-w) dotted var(--rule);
+  padding-bottom: 2px;
+}
+.slip-row dt {
+  color: var(--ink-2);
+  min-width: 0;
+}
+.slip-row dd {
+  margin: 0;
+  text-align: right;
+  flex: none;
+  max-width: 55%;
+  overflow-wrap: anywhere;
+}
+.slip-net {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s3);
+  border-top: 3px double var(--ink);
+  padding-top: var(--s2);
+  font-size: var(--step-1);
+}
+.slip-net strong {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+}
+.payslip table.compact td,
+.payslip table.compact th {
+  padding-inline: var(--s2);
+}
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page payslip {
+    size: A5 portrait;
+    margin: 8mm;
+  }
+  .payslip {
+    page: payslip;
+    max-width: none;
+    border: 0;
+    border-top: 2px solid #000;
+    padding: 0;
+    gap: 2mm;
+    font-size: 9.5pt;
+    background: #fff;
+    color: #000;
+  }
+  .payslip h1 {
+    font-size: 14pt;
+  }
+  .payslip h2 {
+    font-size: 8.5pt;
+    color: #000;
+    border-bottom: 1px solid #000;
+  }
+  .payslip .muted,
+  .payslip dt,
+  .slip-brand {
+    color: #000;
+  }
+  .slip-row {
+    border-bottom: 1px dotted #555;
+  }
+  .slip-net {
+    border-top: 3px double #000;
+    font-size: 11pt;
+  }
+  .slip-net strong {
+    font-size: 15pt;
+  }
+  .payslip .status {
+    color: #000;
+  }
+  .payslip .notice {
+    border: 1px solid #000;
+    background: #fff;
+    color: #000;
+  }
+  .print-only {
+    display: block;
+  }
+}

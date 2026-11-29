@@ -4,7 +4,7 @@ import { rig } from '../tests/httpHelpers.ts';
 
 const r = await rig();
 const c = await r.client();
-const res = await c.signIn('manager', '246810');
+const res = await c.signIn('managerone', '246810');
 console.log('Response headers of the app on POST /api/auth/login (the server code, run in tests):');
 for (const [k, v] of [...res.headers.entries()].sort(([a], [b]) => a.localeCompare(b)))
   console.log(`${k}: ${v.replace(/kibarua_sid=[^;]+/, 'kibarua_sid=<token>')}`);

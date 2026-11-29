@@ -10,7 +10,9 @@ import { S } from '../strings/index.ts';
 /** "Present, 10 h", "Half day", for a status and the minutes recorded with it. */
 export function markText(status: AttendanceStatus, minutes: number): string {
   const word = S.status[status] ?? status;
-  return (status === 'present' || status === 'late') && minutes > 0 ? `${word}, ${hoursText(minutes)}` : word;
+  return (status === 'present' || status === 'late') && minutes > 0
+    ? `${word}, ${hoursText(minutes)}`
+    : word;
 }
 
 /** A confirmation that posts a decision, shows the server's own words if it refuses, and reloads the page after. */
@@ -47,7 +49,14 @@ export function noteDecision(opts: {
     ...(opts.body ? { body: opts.body } : {}),
     fields: [
       ...(opts.extra ?? []),
-      { name: 'note', label: opts.noteLabel, ...(opts.noteHint ? { hint: opts.noteHint } : {}), kind: 'textarea', required: opts.noteRequired, maxlength: 300 },
+      {
+        name: 'note',
+        label: opts.noteLabel,
+        ...(opts.noteHint ? { hint: opts.noteHint } : {}),
+        kind: 'textarea',
+        required: opts.noteRequired,
+        maxlength: 300,
+      },
     ],
     submitLabel: opts.label,
     onSubmit: async (v, key) => {
@@ -59,7 +68,12 @@ export function noteDecision(opts: {
 }
 
 /** A section with a visible heading and a count. */
-export function section(id: string, title: string, count: number | null, ...children: Child[]): HTMLElement {
+export function section(
+  id: string,
+  title: string,
+  count: number | null,
+  ...children: Child[]
+): HTMLElement {
   return h(
     'section',
     { class: 'qsection', 'aria-labelledby': id },

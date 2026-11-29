@@ -1,11 +1,28 @@
 import type { ExceptionView, RunLineView, RunView } from '../../../server/domain/runs.ts';
 import { api, ApiError } from '../lib/api.ts';
 import { announce, toast } from '../lib/announce.ts';
-import { askDialog, buildForm, button, confirmDialog, dataTable, empty, kv, money, notice, status } from '../lib/components.ts';
+import {
+  askDialog,
+  buildForm,
+  button,
+  confirmDialog,
+  dataTable,
+  empty,
+  kv,
+  money,
+  notice,
+  status,
+} from '../lib/components.ts';
 import { h, type Child } from '../lib/dom.ts';
 import { formatDateTime, hoursText, shortDay, weekText } from '../lib/format.ts';
 import { pageOf } from '../lib/page.ts';
-import { downloadText, payoutChip, revealAfterRender, runPendingReveal, stateChip } from '../lib/pay-ui.ts';
+import {
+  downloadText,
+  payoutChip,
+  revealAfterRender,
+  runPendingReveal,
+  stateChip,
+} from '../lib/pay-ui.ts';
 import { go, refresh, type RenderResult } from '../lib/router.ts';
 import { current } from '../lib/session.ts';
 import { S } from '../strings/index.ts';
@@ -14,7 +31,8 @@ import '../styles/pay.css';
 const P = S.pay.run;
 const PO = S.pay;
 
-const when = (who: string, at: number | null): Child => (at === null ? P.notYet : P.on(who, formatDateTime(at)));
+const when = (who: string, at: number | null): Child =>
+  at === null ? P.notYet : P.on(who, formatDateTime(at));
 
 /** One run: its totals, exceptions, approval, lines, and after approval the simulated payout. */
 export async function runPage(id: number): Promise<RenderResult> {
@@ -30,19 +48,37 @@ export async function runPage(id: number): Promise<RenderResult> {
 
   // ---- status panel: the one place that says where the run stands -----------------------------------------------------
   const stateText =
-    run.state === 'prepared' ? P.statusPrepared : run.state === 'approved' ? P.statusApproved : run.state === 'superseded' ? P.statusSuperseded : run.state === 'reversed' ? P.statusReversed : P.statusReversal;
+    run.state === 'prepared'
+      ? P.statusPrepared
+      : run.state === 'approved'
+        ? P.statusApproved
+        : run.state === 'superseded'
+          ? P.statusSuperseded
+          : run.state === 'reversed'
+            ? P.statusReversed
+            : P.statusReversal;
   const links: Child[] = [];
-  if (run.supersededByRunId) links.push(h('a', { href: `#/run/${run.supersededByRunId}` }, P.replacedBy));
-  if (run.reversedByRunId) links.push(h('a', { href: `#/run/${run.reversedByRunId}` }, P.reversedBy));
+  if (run.supersededByRunId)
+    links.push(h('a', { href: `#/run/${run.supersededByRunId}` }, P.replacedBy));
+  if (run.reversedByRunId)
+    links.push(h('a', { href: `#/run/${run.reversedByRunId}` }, P.reversedBy));
   if (run.reversesRunId) links.push(h('a', { href: `#/run/${run.reversesRunId}` }, P.reverses));
-  if (run.supersedesRunId) links.push(h('a', { href: `#/run/${run.supersedesRunId}` }, P.supersedes));
+  if (run.supersedesRunId)
+    links.push(h('a', { href: `#/run/${run.supersedesRunId}` }, P.supersedes));
   const opts = run.options;
   const optionNotes: Child[] = [];
-  if (opts.deferDeductionIds.length) optionNotes.push(h('li', null, P.optionsDeferred(opts.deferDeductionIds.length)));
-  if (opts.excludeDates.length) optionNotes.push(h('li', null, P.optionsExcluded(opts.excludeDates.map(shortDay).join(', '))));
+  if (opts.deferDeductionIds.length)
+    optionNotes.push(h('li', null, P.optionsDeferred(opts.deferDeductionIds.length)));
+  if (opts.excludeDates.length)
+    optionNotes.push(h('li', null, P.optionsExcluded(opts.excludeDates.map(shortDay).join(', '))));
   const statusPanel = h(
     'section',
-    { id: 'run-status', class: 'panel stack run-status', tabindex: '-1', 'aria-labelledby': 'run-status-h' },
+    {
+      id: 'run-status',
+      class: 'panel stack run-status',
+      tabindex: '-1',
+      'aria-labelledby': 'run-status-h',
+    },
     h('h2', { id: 'run-status-h' }, P.statusTitle),
     h('p', null, stateChip(run.state), ' ', stateText),
     run.kind === 'reversal' && run.reason ? h('p', null, run.reason) : null,
@@ -57,19 +93,34 @@ export async function runPage(id: number): Promise<RenderResult> {
       ...(run.adjustKes ? ([[P.adjust, money(run.adjustKes)]] as [string, Child][]) : []),
       [P.deductions, money(run.deductionsKes)],
       [P.net, h('strong', null, money(run.netKes))],
-      ...(run.state === 'approved' ? ([[S.pay.run.payoutTitle, S.pay.run.payoutCounts(count('paid'), count('rejected'), count('queued'))]] as [string, Child][]) : []),
+      ...(run.state === 'approved'
+        ? ([
+            [
+              S.pay.run.payoutTitle,
+              S.pay.run.payoutCounts(count('paid'), count('rejected'), count('queued')),
+            ],
+          ] as [string, Child][])
+        : []),
     ]),
     optionNotes.length ? h('ul', null, ...optionNotes) : null,
     links.length ? h('p', { class: 'cluster' }, ...links) : null,
   );
 
   // ---- exceptions ---------------------------------------------------------------------------------------------------------
-  const rebuildWith = (change: Record<string, unknown>, okToast: string) => async (): Promise<void> => {
-    const r = await api.post<{ id: number }>(`/api/runs/${run.id}/rebuild`, change);
-    toast(okToast);
-    go(`/run/${r.id}`);
-  };
-  const nextStep = (e: ExceptionView): string => (e.kind === 'negative_net' ? P.nextNegative : e.kind === 'unconfirmed_day' ? P.nextUnconfirmed : e.kind === 'duplicate_day' ? P.nextDuplicate : '');
+  const rebuildWith =
+    (change: Record<string, unknown>, okToast: string) => async (): Promise<void> => {
+      const r = await api.post<{ id: number }>(`/api/runs/${run.id}/rebuild`, change);
+      toast(okToast);
+      go(`/run/${r.id}`);
+    };
+  const nextStep = (e: ExceptionView): string =>
+    e.kind === 'negative_net'
+      ? P.nextNegative
+      : e.kind === 'unconfirmed_day'
+        ? P.nextUnconfirmed
+        : e.kind === 'duplicate_day'
+          ? P.nextDuplicate
+          : '';
   const actions = (e: ExceptionView): Child[] => {
     if (run.state !== 'prepared' || !canAct) return [];
     const out: Child[] = [];
@@ -77,7 +128,13 @@ export async function runPage(id: number): Promise<RenderResult> {
       out.push(
         button(P.defer, {
           small: true,
-          onclick: () => confirmDialog(P.deferTitle, [h('p', null, P.deferBody)], P.deferOk, rebuildWith({ deferDeductionIds: [e.refId] }, P.rebuilt)),
+          onclick: () =>
+            confirmDialog(
+              P.deferTitle,
+              [h('p', null, P.deferBody)],
+              P.deferOk,
+              rebuildWith({ deferDeductionIds: [e.refId] }, P.rebuilt),
+            ),
         }),
       );
     if (e.kind === 'unconfirmed_day' && e.date) {
@@ -85,9 +142,19 @@ export async function runPage(id: number): Promise<RenderResult> {
       out.push(
         button(P.leaveOut, {
           small: true,
-          onclick: () => confirmDialog(P.leaveOutTitle, [h('p', null, P.leaveOutBody)], P.leaveOutOk, rebuildWith({ excludeDates: [date] }, P.rebuilt)),
+          onclick: () =>
+            confirmDialog(
+              P.leaveOutTitle,
+              [h('p', null, P.leaveOutBody)],
+              P.leaveOutOk,
+              rebuildWith({ excludeDates: [date] }, P.rebuilt),
+            ),
         }),
-        h('a', { class: 'btn btn--small', href: `#/muster?site=${run.siteId}&date=${date}` }, P.openRoll),
+        h(
+          'a',
+          { class: 'btn btn--small', href: `#/muster?site=${run.siteId}&date=${date}` },
+          P.openRoll,
+        ),
       );
     }
     return out;
@@ -98,7 +165,11 @@ export async function runPage(id: number): Promise<RenderResult> {
           'section',
           { class: 'stack', 'aria-labelledby': 'ex-h' },
           h('h2', { id: 'ex-h' }, P.exceptionsTitle),
-          blocking.length ? notice('warn', null, P.blockingCount(blocking.length)) : run.state === 'prepared' ? notice('ok', null, P.exceptionsNone) : null,
+          blocking.length
+            ? notice('warn', null, P.blockingCount(blocking.length))
+            : run.state === 'prepared'
+              ? notice('ok', null, P.exceptionsNone)
+              : null,
           view.stale ? notice('warn', P.stale, view.stale) : null,
           view.exceptions.length
             ? h(
@@ -108,9 +179,17 @@ export async function runPage(id: number): Promise<RenderResult> {
                   h(
                     'li',
                     { class: 'exception stack-s' },
-                    h('p', null, e.severity === 'blocking' ? status('bad', P.blocking) : status('info', P.info)),
+                    h(
+                      'p',
+                      null,
+                      e.severity === 'blocking'
+                        ? status('bad', P.blocking)
+                        : status('info', P.info),
+                    ),
                     h('p', null, e.detail),
-                    e.severity === 'blocking' && nextStep(e) ? h('p', { class: 'muted' }, nextStep(e)) : null,
+                    e.severity === 'blocking' && nextStep(e)
+                      ? h('p', { class: 'muted' }, nextStep(e))
+                      : null,
                     actions(e).length ? h('div', { class: 'cluster' }, ...actions(e)) : null,
                   ),
                 ),
@@ -151,8 +230,28 @@ export async function runPage(id: number): Promise<RenderResult> {
           { class: 'panel stack', 'aria-labelledby': 'ap-h' },
           h('h2', { id: 'ap-h' }, P.approveTitle),
           h('p', null, P.approveLead),
-          view.approveBlockedBy ? h('p', { class: 'hint' }, h('strong', null, `${P.approveHint}: `), view.approveBlockedBy) : null,
-          h('div', { class: 'cluster' }, approveBtn, button(P.rebuild, { onclick: () => confirmDialog(P.rebuildTitle, [h('p', null, P.rebuildBody)], P.rebuildOk, rebuildWith({}, P.rebuilt)) })),
+          view.approveBlockedBy
+            ? h(
+                'p',
+                { class: 'hint' },
+                h('strong', null, `${P.approveHint}: `),
+                view.approveBlockedBy,
+              )
+            : null,
+          h(
+            'div',
+            { class: 'cluster' },
+            approveBtn,
+            button(P.rebuild, {
+              onclick: () =>
+                confirmDialog(
+                  P.rebuildTitle,
+                  [h('p', null, P.rebuildBody)],
+                  P.rebuildOk,
+                  rebuildWith({}, P.rebuilt),
+                ),
+            }),
+          ),
           result,
         )
       : null;
@@ -168,10 +267,37 @@ export async function runPage(id: number): Promise<RenderResult> {
         { class: 'stack-s' },
         l.days.length ? h('h3', null, P.daysHead) : null,
         l.days.length
-          ? h('ul', { class: 'plain how-list' }, ...l.days.map((d) => h('li', null, h('span', { class: 'nowrap' }, shortDay(d.date)), ' ', S.status[d.status] ?? d.status, ', ', h('span', { class: 'nowrap' }, hoursText(d.minutes)), ', ', money(d.baseKes + d.overtimeKes))))
+          ? h(
+              'ul',
+              { class: 'plain how-list' },
+              ...l.days.map((d) =>
+                h(
+                  'li',
+                  null,
+                  h('span', { class: 'nowrap' }, shortDay(d.date)),
+                  ' ',
+                  S.status[d.status] ?? d.status,
+                  ', ',
+                  h('span', { class: 'nowrap' }, hoursText(d.minutes)),
+                  ', ',
+                  money(d.baseKes + d.overtimeKes),
+                ),
+              ),
+            )
           : null,
         h('h3', null, P.itemsHead),
-        h('ul', { class: 'plain how-list' }, ...l.items.map((i) => h('li', null, `${PO.slip.kindLabels[i.kind] ?? i.kind}: ${i.label}, `, money(i.amountKes)))),
+        h(
+          'ul',
+          { class: 'plain how-list' },
+          ...l.items.map((i) =>
+            h(
+              'li',
+              null,
+              `${PO.slip.kindLabels[i.kind] ?? i.kind}: ${i.label}, `,
+              money(i.amountKes),
+            ),
+          ),
+        ),
         l.carriedKes ? h('p', { class: 'muted' }, P.carried(l.carriedKes)) : null,
       ),
     );
@@ -186,19 +312,67 @@ export async function runPage(id: number): Promise<RenderResult> {
       {
         label: P.colWorker,
         rowHeader: true,
-        cell: (l) => h('div', null, h('span', { class: 'mono nowrap' }, l.workerNo), ' ', h('strong', null, l.firstName), h('br'), h('small', { class: 'muted' }, l.roleName), lineDetails(l)),
+        cell: (l) =>
+          h(
+            'div',
+            null,
+            h('span', { class: 'mono nowrap' }, l.workerNo),
+            ' ',
+            h('strong', null, l.firstName),
+            h('br'),
+            h('small', { class: 'muted' }, l.roleName),
+            lineDetails(l),
+          ),
       },
-      { label: P.colDays, cell: (l) => h('span', { class: 'nowrap' }, `${l.days.filter((d) => d.status !== 'absent').length} days, ${hoursText(l.regularMinutes + l.overtimeMinutes)}`) },
-      { label: P.colOvertime, num: true, cell: (l) => (l.overtimeMinutes ? h('span', { class: 'nowrap' }, hoursText(l.overtimeMinutes)) : '') },
+      {
+        label: P.colDays,
+        cell: (l) =>
+          h(
+            'span',
+            { class: 'nowrap' },
+            `${l.days.filter((d) => d.status !== 'absent').length} days, ${hoursText(l.regularMinutes + l.overtimeMinutes)}`,
+          ),
+      },
+      {
+        label: P.colOvertime,
+        num: true,
+        cell: (l) =>
+          l.overtimeMinutes ? h('span', { class: 'nowrap' }, hoursText(l.overtimeMinutes)) : '',
+      },
       { label: P.colGross, num: true, cell: (l) => money(l.grossKes + l.adjustKes) },
       { label: P.colDeductions, num: true, cell: (l) => money(l.deductionsKes) },
       {
         label: P.colNet,
         num: true,
-        cell: (l) => h('span', { class: 'net' }, h('strong', null, money(l.netKes)), l.netKes < 0 ? status('bad', P.negative) : l.netKes === 0 ? h('small', { class: 'muted' }, P.nothingToPay) : null),
+        cell: (l) =>
+          h(
+            'span',
+            { class: 'net' },
+            h('strong', null, money(l.netKes)),
+            l.netKes < 0
+              ? status('bad', P.negative)
+              : l.netKes === 0
+                ? h('small', { class: 'muted' }, P.nothingToPay)
+                : null,
+          ),
       },
       ...(approved || view.lines.some((l) => l.payslipId)
-        ? [{ label: P.colPayslip, cell: (l: RunLineView): Child => (l.payslipId ? h('a', { href: `#/payslip/${l.payslipId}`, 'aria-label': `${P.payslip} ${l.workerNo} ${l.firstName}` }, P.payslip) : '') }]
+        ? [
+            {
+              label: P.colPayslip,
+              cell: (l: RunLineView): Child =>
+                l.payslipId
+                  ? h(
+                      'a',
+                      {
+                        href: `#/payslip/${l.payslipId}`,
+                        'aria-label': `${P.payslip} ${l.workerNo} ${l.firstName}`,
+                      },
+                      P.payslip,
+                    )
+                  : '',
+            },
+          ]
         : []),
     ],
     rows: view.lines,
@@ -221,7 +395,16 @@ export async function runPage(id: number): Promise<RenderResult> {
               askDialog({
                 title: P.reverseTitle,
                 body: [h('p', null, P.reverseBody)],
-                fields: [{ name: 'reason', label: P.reverseReason, hint: P.reverseReasonHint, kind: 'textarea', required: true, maxlength: 300 }],
+                fields: [
+                  {
+                    name: 'reason',
+                    label: P.reverseReason,
+                    hint: P.reverseReasonHint,
+                    kind: 'textarea',
+                    required: true,
+                    maxlength: 300,
+                  },
+                ],
                 submitLabel: P.reverseOk,
                 onSubmit: async (v, key) => {
                   await api.post(`/api/runs/${run.id}/reverse`, { reason: v.reason }, key);
@@ -240,12 +423,22 @@ export async function runPage(id: number): Promise<RenderResult> {
     h(
       'div',
       { class: 'page-head' },
-      h('div', null, h('h1', { id: 'page-title', tabindex: '-1' }, title), h('p', null, h('a', { href: '#/runs' }, `← ${P.back}`))),
+      h(
+        'div',
+        null,
+        h('h1', { id: 'page-title', tabindex: '-1' }, title),
+        h('p', null, h('a', { href: '#/runs' }, `← ${P.back}`)),
+      ),
     ),
     statusPanel,
     exceptionsBox,
     approveBox,
-    h('section', { class: 'stack', 'aria-labelledby': 'ln-h' }, h('h2', { id: 'ln-h' }, P.linesTitle), view.lines.length ? linesTable : empty(P.nothingToPay)),
+    h(
+      'section',
+      { class: 'stack', 'aria-labelledby': 'ln-h' },
+      h('h2', { id: 'ln-h' }, P.linesTitle),
+      view.lines.length ? linesTable : empty(P.nothingToPay),
+    ),
     payoutBox,
     reverseBox,
   );
@@ -282,11 +475,21 @@ function payoutPanel(view: RunView, payouts: Payouts, role: string | undefined):
   });
 
   const fixForm = (p: Payouts[number]): HTMLElement => {
-    if (role !== 'accountant')
-      return h('p', { class: 'hint' }, PR.phoneNeedsAccountant);
+    if (role !== 'accountant') return h('p', { class: 'hint' }, PR.phoneNeedsAccountant);
     const form = buildForm({
       name: `New number for ${p.line.workerNo}`,
-      fields: [{ name: 'phone', label: `${PR.phone}, ${p.line.workerNo} ${p.line.firstName}`, kind: 'tel', hint: PR.phoneHint, required: true, autocomplete: 'off', maxlength: 20, enterkeyhint: 'go' }],
+      fields: [
+        {
+          name: 'phone',
+          label: `${PR.phone}, ${p.line.workerNo} ${p.line.firstName}`,
+          kind: 'tel',
+          hint: PR.phoneHint,
+          required: true,
+          autocomplete: 'off',
+          maxlength: 20,
+          enterkeyhint: 'go',
+        },
+      ],
       submitLabel: PR.phoneSubmit,
       onSubmit: async (v, key) => {
         await api.post(`/api/workers/${p.line.workerId}/phone`, { phone: v.phone }, key);
@@ -311,18 +514,36 @@ function payoutPanel(view: RunView, payouts: Payouts, role: string | undefined):
           'div',
           { class: 'stack' },
           h('p', null, h('strong', null, PR.payoutCounts(paid, rejected.length, queued))),
-          role === 'accountant' ? h('div', { class: 'cluster' }, runBtn) : h('p', { class: 'hint' }, PR.payoutRole),
+          role === 'accountant'
+            ? h('div', { class: 'cluster' }, runBtn)
+            : h('p', { class: 'hint' }, PR.payoutRole),
           msg,
           dataTable({
             caption: PR.payoutTitle,
             hideCaption: true,
             cardsBelowRem: 44,
             columns: [
-              { label: PR.payoutWorker, rowHeader: true, cell: (p: Payouts[number]) => `${p.line.workerNo} ${p.line.firstName}` },
-              { label: PR.payoutAmount, num: true, cell: (p: Payouts[number]) => money(p.payout.amountKes) },
-              { label: PR.payoutNumber, cell: (p: Payouts[number]) => h('span', { class: 'mono nowrap' }, p.payout.phoneMasked) },
+              {
+                label: PR.payoutWorker,
+                rowHeader: true,
+                cell: (p: Payouts[number]) => `${p.line.workerNo} ${p.line.firstName}`,
+              },
+              {
+                label: PR.payoutAmount,
+                num: true,
+                cell: (p: Payouts[number]) => money(p.payout.amountKes),
+              },
+              {
+                label: PR.payoutNumber,
+                cell: (p: Payouts[number]) =>
+                  h('span', { class: 'mono nowrap' }, p.payout.phoneMasked),
+              },
               { label: PR.payoutStatus, cell: (p: Payouts[number]) => payoutChip(p.payout.status) },
-              { label: PR.payoutRef, cell: (p: Payouts[number]) => h('span', { class: 'mono nowrap' }, p.payout.reference) },
+              {
+                label: PR.payoutRef,
+                cell: (p: Payouts[number]) =>
+                  h('span', { class: 'mono nowrap' }, p.payout.reference),
+              },
             ],
             rows: payouts,
           }),
@@ -337,8 +558,22 @@ function payoutPanel(view: RunView, payouts: Payouts, role: string | undefined):
             h(
               'div',
               { class: 'panel stack rejected' },
-              h('p', null, h('strong', null, `${p.line.workerNo} ${p.line.firstName}`), ' ', payoutChip('rejected'), ' ', money(p.payout.amountKes)),
-              h('p', null, p.payout.reason, ' ', h('span', { class: 'mono nowrap' }, p.payout.phoneMasked)),
+              h(
+                'p',
+                null,
+                h('strong', null, `${p.line.workerNo} ${p.line.firstName}`),
+                ' ',
+                payoutChip('rejected'),
+                ' ',
+                money(p.payout.amountKes),
+              ),
+              h(
+                'p',
+                null,
+                p.payout.reason,
+                ' ',
+                h('span', { class: 'mono nowrap' }, p.payout.phoneMasked),
+              ),
               fixForm(p),
             ),
           ),
@@ -352,7 +587,9 @@ function payoutPanel(view: RunView, payouts: Payouts, role: string | undefined):
           h('p', { class: 'muted' }, PR.fileLead),
           button(PR.fileDownload, {
             onclick: async () => {
-              const f = await api.get<{ filename: string; csv: string }>(`/api/runs/${run.id}/payout-file`);
+              const f = await api.get<{ filename: string; csv: string }>(
+                `/api/runs/${run.id}/payout-file`,
+              );
               downloadText(f.filename, f.csv);
               toast(PR.fileDone(f.filename));
             },

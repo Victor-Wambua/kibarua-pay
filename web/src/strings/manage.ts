@@ -12,13 +12,15 @@ export const manage = {
       none: 'No rolls are waiting.',
       by: (who: string, when: string) => `Recorded by ${who}, ${when}.`,
       resent: (v: number) => `Sent again, version ${v}`,
-      counts: (p: number, h: number, l: number, a: number) => `Present ${p}, half day ${h}, late ${l}, absent ${a}.`,
+      counts: (p: number, h: number, l: number, a: number) =>
+        `Present ${p}, half day ${h}, late ${l}, absent ${a}.`,
       overtime: (text: string) => `Overtime ${text}.`,
       open: 'Open roll',
       confirm: 'Confirm day',
       flag: 'Send back',
       confirmTitle: (site: string, day: string) => `Confirm ${site}, ${day}?`,
-      confirmBody: 'Confirming locks the day. A later change needs a correction with a reason, confirmed by someone else.',
+      confirmBody:
+        'Confirming locks the day. A later change needs a correction with a reason, confirmed by someone else.',
       confirmed: 'Day confirmed and locked.',
       flagTitle: (site: string, day: string) => `Send back ${site}, ${day}`,
       flagBody: 'The foreman sees your note, fixes the marks and sends the roll again.',
@@ -38,7 +40,8 @@ export const manage = {
       approve: 'Approve',
       refuse: 'Refuse',
       approveTitle: (kes: number, who: string) => `Approve ${formatKes(kes)} for ${who}?`,
-      approveBody: 'The hand-over is simulated. The advance is recorded as owed and is taken back from later pay, never more than the recovery cap in one week.',
+      approveBody:
+        'The hand-over is simulated. The advance is recorded as owed and is taken back from later pay, never more than the recovery cap in one week.',
       approved: 'Advance approved.',
       refuseTitle: (who: string) => `Refuse the advance for ${who}`,
       refuseNote: 'Why',
@@ -50,14 +53,16 @@ export const manage = {
     corrections: {
       title: 'Corrections to confirmed days',
       none: 'No corrections are waiting.',
-      line: (no: string, name: string, site: string, day: string) => `${no} ${name}, ${site}, ${day}`,
+      line: (no: string, name: string, site: string, day: string) =>
+        `${no} ${name}, ${site}, ${day}`,
       change: (from: string, to: string) => `${from} becomes ${to}.`,
       reason: (text: string) => `Reason: ${text}`,
       by: (who: string, when: string) => `Asked by ${who}, ${when}.`,
       confirm: 'Confirm',
       reject: 'Refuse',
       confirmTitle: 'Confirm this correction?',
-      confirmBody: 'The new figures replace the old ones for pay. If the day was already paid, the difference is carried into the next run as an adjustment. Nothing already recorded is edited.',
+      confirmBody:
+        'The new figures replace the old ones for pay. If the day was already paid, the difference is carried into the next run as an adjustment. Nothing already recorded is edited.',
       confirmed: 'Correction confirmed.',
       rejectTitle: 'Refuse this correction',
       rejectNote: 'Why',
@@ -74,7 +79,8 @@ export const manage = {
       approve: 'Approve',
       reject: 'Refuse',
       approveTitle: (kes: number, who: string) => `Approve ${formatKes(kes)} off ${who}'s pay?`,
-      approveBody: 'The worker sees this amount and the reason on their payslip. It is taken in the next pay run, and the run is flagged if it would leave their pay negative.',
+      approveBody:
+        'The worker sees this amount and the reason on their payslip. It is taken in the next pay run, and the run is flagged if it would leave their pay negative.',
       approved: 'Deduction approved.',
       rejectTitle: (who: string) => `Refuse the deduction for ${who}`,
       rejectNote: 'Why',
@@ -86,12 +92,14 @@ export const manage = {
       title: 'Worker disputes',
       none: 'No disputes are open.',
       line: (no: string, name: string) => `${no} ${name}`,
-      about: (slip: string | null, day: string | null) => (slip ? `About payslip ${slip}.` : `About ${day ?? 'a day'}.`),
+      about: (slip: string | null, day: string | null) =>
+        slip ? `About payslip ${slip}.` : `About ${day ?? 'a day'}.`,
       raised: (when: string) => `Raised ${when}.`,
       uphold: 'Uphold',
       decline: 'Decline',
       upholdTitle: (who: string) => `Uphold the dispute from ${who}`,
-      upholdBody: 'This adds an adjustment that the next pay run carries. It does not change any day, run or payslip already recorded.',
+      upholdBody:
+        'This adds an adjustment that the next pay run carries. It does not change any day, run or payslip already recorded.',
       amount: 'Amount owed',
       amountHint: 'Whole shillings, no cents.',
       note: 'Answer for the worker',
@@ -113,10 +121,17 @@ export const manage = {
     advances: 'Advances outstanding',
     disputes: 'Open disputes',
     runs: 'Pay runs by state',
+    runsWaiting: 'Pay runs waiting for approval',
     runsNone: 'No pay runs yet.',
-    runState: { prepared: 'Prepared, waiting for approval', approved: 'Approved', superseded: 'Replaced by a newer run', reversed: 'Reversed' } as Record<string, string>,
+    runState: {
+      prepared: 'Prepared, waiting for approval',
+      approved: 'Approved',
+      superseded: 'Replaced by a newer run',
+      reversed: 'Reversed',
+    } as Record<string, string>,
     cost: 'Labour cost per site and week',
-    costLead: 'Gross wages for confirmed days, newest week first. A week with no pay run is an estimate, not a payment.',
+    costLead:
+      'Gross wages for confirmed days, newest week first. A week with no pay run is an estimate, not a payment.',
     colWeek: 'Week',
     colDays: 'Worker-days',
     colWages: 'Gross wages',
@@ -133,10 +148,14 @@ export const manage = {
     title: 'Review',
     lead: 'Two checks that only suggest. Nothing is merged, removed or paid because of them. A person decides.',
     dupTitle: 'Possible duplicate workers',
-    dupLead: 'Pairs of workers with the same phone number, or a near-identical first name on the same site. Shared phones are common, so a match is a reason to look, not proof.',
+    dupLead:
+      'Pairs of workers with the same phone number, or a near-identical first name on the same site. Shared phones are common, so a match is a reason to look, not proof.',
     dupNone: 'No pairs to review.',
     dupReadOnly: 'Only the site manager decides on a pair.',
-    reasons: { 'Same phone number': 'Same phone number', 'Very similar first name on the same site': 'Very similar first name on the same site' } as Record<string, string>,
+    reasons: {
+      'Same phone number': 'Same phone number',
+      'Very similar first name on the same site': 'Very similar first name on the same site',
+    } as Record<string, string>,
     worker: 'Worker',
     days28: (n: number) => `${n === 1 ? '1 day' : `${n} days`} in the last 28 days`,
     different: 'Different people',
@@ -145,7 +164,8 @@ export const manage = {
     different_done: 'Marked as different people.',
     same: 'Same person',
     sameTitle: 'Same person: which record to retire?',
-    sameBody: 'The retired record cannot be put on future rolls. Every day and payment already recorded stays exactly as it was. Nothing is merged.',
+    sameBody:
+      'The retired record cannot be put on future rolls. Every day and payment already recorded stays exactly as it was. Nothing is merged.',
     retire: 'Retire this record',
     retireChoose: 'Choose a record',
     note: 'Note',
@@ -153,7 +173,8 @@ export const manage = {
     sameSubmit: 'Retire the chosen record',
     same_done: 'Record retired. History is unchanged.',
     ghostTitle: 'Ghost-worker check',
-    ghostLead: 'Workers who were advanced money or paid in the last 28 days but have no confirmed attendance in the last 14 days. A pattern worth a look, not proof of anything.',
+    ghostLead:
+      'Workers who were advanced money or paid in the last 28 days but have no confirmed attendance in the last 14 days. A pattern worth a look, not proof of anything.',
     ghostNone: 'No one stands out.',
     ghostWorker: 'Worker',
     ghostSite: 'Site',
@@ -164,7 +185,10 @@ export const manage = {
   audit: {
     title: 'Audit',
     lead: 'Every change, who made it and when. The log is append-only: nothing in it can be edited or removed.',
-    tabs: [['log', 'Audit log'], ['books', 'Books check']] as const,
+    tabs: [
+      ['log', 'Audit log'],
+      ['books', 'Books check'],
+    ] as const,
     filter: 'Show',
     filterAll: 'Everything',
     filterGo: 'Apply',
@@ -191,7 +215,8 @@ export const manage = {
     newest: 'Newest entries',
     about: (entity: string, id: string) => `${entity} ${id}`,
     booksTitle: 'Books check',
-    booksLead: 'Recomputed from the rows themselves, not from the code that wrote them. The database already refuses most of these breaches; this is the independent check.',
+    booksLead:
+      'Recomputed from the rows themselves, not from the code that wrote them. The database already refuses most of these breaches; this is the independent check.',
     pass: 'Pass',
     fail: 'Fail',
     colCheck: 'Check',
@@ -207,8 +232,13 @@ export const manage = {
   setup: {
     title: 'Set up',
     leadOwner: 'Sites, roles and daily rates, workers, logins and the pay rules.',
-    leadReadOnly: 'What the employer has set up. Only the employer changes these, except a worker\'s phone number.',
-    tabs: [['sites', 'Sites and roles'], ['workers', 'Workers'], ['rules', 'Rules and rates']] as const,
+    leadReadOnly:
+      "What the employer has set up. Only the employer changes these, except a worker's phone number.",
+    tabs: [
+      ['sites', 'Sites and roles'],
+      ['workers', 'Workers'],
+      ['rules', 'Rules and rates'],
+    ] as const,
     tabLogins: ['logins', 'Logins'] as const,
     sites: {
       title: 'Sites',
@@ -216,7 +246,10 @@ export const manage = {
       colName: 'Site',
       colKind: 'Kind',
       colWorkers: 'Active workers',
-      kinds: { building: 'Building', farm: 'Farm', factory: 'Factory', other: 'Other' } as Record<string, string>,
+      kinds: { building: 'Building', farm: 'Farm', factory: 'Factory', other: 'Other' } as Record<
+        string,
+        string
+      >,
       add: 'Add a site',
       addName: 'Site name',
       addKind: 'Kind of site',
@@ -260,7 +293,8 @@ export const manage = {
       retired: 'Retired',
       fixPhone: 'Change phone',
       fixTitle: (who: string) => `New phone number for ${who}`,
-      fixLead: 'Use this when a payout line was rejected or the worker changed number. Only a masked copy is shown afterwards.',
+      fixLead:
+        'Use this when a payout line was rejected or the worker changed number. Only a masked copy is shown afterwards.',
       phone: 'Phone number',
       phoneHint: 'Like 0712 345 678.',
       fixSubmit: 'Save number',
@@ -286,7 +320,8 @@ export const manage = {
       payDay: 'Pay week ends on',
       advanceLimit: 'Advance limit per worker',
       recoveryCap: 'Most advance recovery in one run',
-      recoveryHint: 'A share of what is left after other deductions, so a worker is never left with nothing. For example 50.',
+      recoveryHint:
+        'A share of what is left after other deductions, so a worker is never left with nothing. For example 50.',
       save: 'Save rules',
       saved: 'Rules saved.',
       hours: (min: number) => `${min / 60} hours`,
@@ -297,9 +332,13 @@ export const manage = {
     statutory: {
       title: 'Statutory deductions: illustrative, not current law',
       warn: 'Illustrative, not current law',
-      warnBody: 'These lines are invented examples so that a pay run has something to show. Real rates change and must come from current law and a professional. This app does not compute, file or advise on any real contribution or tax.',
+      warnBody:
+        'These lines are invented examples so that a pay run has something to show. Real rates change and must come from current law and a professional. This app does not compute, file or advise on any real contribution or tax.',
       from: (date: string) => `In force from ${date}.`,
-      versions: (n: number) => (n === 1 ? 'One version saved.' : `${n} versions saved. Earlier weeks keep the version that was in force.`),
+      versions: (n: number) =>
+        n === 1
+          ? 'One version saved.'
+          : `${n} versions saved. Earlier weeks keep the version that was in force.`,
       colName: 'Line',
       colKind: 'How it is worked out',
       colValue: 'Rate or amount',
@@ -309,7 +348,8 @@ export const manage = {
       none: 'No lines are set, so no statutory deduction is taken.',
       edit: 'Edit the example table',
       editTitle: 'Edit the example table',
-      editLead: 'Saving adds a new version. It never changes a pay run that is already prepared or approved.',
+      editLead:
+        'Saving adds a new version. It never changes a pay run that is already prepared or approved.',
       effective: 'In force from',
       effectiveHint: 'A date like 2026-12-01.',
       note: 'Note',
