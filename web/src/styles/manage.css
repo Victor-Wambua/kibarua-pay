@@ -1,0 +1,156 @@
+/* Screens for the manager, the employer and the auditor. */
+.qlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s3);
+}
+.qitem {
+  border: var(--rule-w) solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: var(--s3) var(--s4);
+  display: grid;
+  gap: var(--s2);
+}
+.qitem h3 {
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  font-weight: 700;
+}
+.qitem p {
+  max-width: none;
+}
+.qitem-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s1) var(--s3);
+}
+.qitem-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: center;
+}
+.qitem-why {
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+.qsection {
+  display: grid;
+  gap: var(--s3);
+}
+.qcount {
+  font-family: var(--font-text);
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-left: var(--s2);
+}
+
+.attention a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+}
+.attention .n {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 600;
+  min-width: 2ch;
+  text-align: right;
+}
+
+.bar {
+  display: block;
+  height: 0.6rem;
+  width: 100%;
+  min-width: 4rem;
+  background: var(--surface-2);
+  border: var(--rule-w) solid var(--rule);
+  border-radius: 1px;
+  overflow: hidden;
+  margin-top: var(--s1);
+}
+.bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--chart-paid);
+}
+.cost-cell {
+  min-width: 7rem;
+}
+.cost-table-group + .cost-table-group {
+  margin-top: var(--s5);
+}
+
+.pair {
+  display: grid;
+  gap: var(--s3);
+}
+@media (min-width: 40rem) {
+  .pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.pair > div {
+  border-left: 3px solid var(--rule-strong);
+  padding-left: var(--s3);
+}
+.pair .kv {
+  grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+}
+
+.audit-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s3);
+}
+.audit-filter .field {
+  margin: 0;
+  min-width: min(100%, 14rem);
+}
+.audit-detail {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  overflow-wrap: anywhere;
+}
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.stat-rows {
+  display: grid;
+  gap: var(--s4);
+}
+.line-rows {
+  display: grid;
+  gap: var(--s3);
+  margin-bottom: var(--s3);
+}
+.line-row {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s3);
+  border: var(--rule-w) solid var(--rule);
+  border-radius: var(--radius);
+}
+.line-row .field {
+  margin: 0;
+}
+@media (min-width: 40rem) {
+  .line-row {
+    grid-template-columns: 2fr 1.2fr 1fr 1fr auto;
+    align-items: end;
+  }
+}
+dialog.wide {
+  width: min(100% - 1rem, 46rem);
+  max-width: 100%;
+}
