@@ -19,7 +19,7 @@ const MATRIX: [method: 'GET' | 'POST' | 'PUT', path: string, allowed: Role[]][] 
   ['POST', '/api/setup/users', ['owner']],
   ['PUT', '/api/setup/settings', ['owner']],
   ['POST', '/api/setup/statutory', ['owner']],
-  ['POST', '/api/workers/1/phone', ['owner', 'manager']],
+  ['POST', '/api/workers/1/phone', ['owner', 'manager', 'accountant']],
   [
     'GET',
     '/api/muster?siteId=1&date=2026-11-27',

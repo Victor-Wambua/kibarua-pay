@@ -11,7 +11,7 @@ export type Role = (typeof ROLES)[number];
  */
 export const PERMISSIONS = {
   'setup.manage': ['owner'],
-  'worker.phone': ['owner', 'manager'],
+  'worker.phone': ['owner', 'manager', 'accountant'],
   'data.view': ['owner', 'manager', 'accountant', 'auditor'],
   'site.view': ['foreman'],
   'muster.record': ['foreman', 'manager'],

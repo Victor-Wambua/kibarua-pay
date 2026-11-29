@@ -74,7 +74,7 @@ export async function musterPage(q: URLSearchParams): Promise<RenderResult> {
       );
   }
 
-  let roster: RosterView | null = null;
+  let roster: RosterView | null;
   let cached = false;
   try {
     roster = await api.get<RosterView>(`/api/muster?siteId=${siteId}&date=${date}`);
