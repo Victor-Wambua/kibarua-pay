@@ -55,7 +55,7 @@
     "headers": "node --import tsx scripts/headers.ts > docs/measurements/headers.txt"
   },
   "dependencies": {
-    "hono": "^4.13.23",
+    "hono": "^5.0.1",
     "sql.js": "^1.17.0"
   },
   "devDependencies": {
